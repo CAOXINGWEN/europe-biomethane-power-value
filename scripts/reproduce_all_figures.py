@@ -1,10 +1,7 @@
-"""Regenerate all four 8-panel main figures, ten Extended Data figures, and Supplementary Fig. S1."""
-import subprocess
-import sys
+"""Regenerate all 4 main figures and 11 Extended Data / Supplementary figures directly from source_data/."""
 from pathlib import Path
-
-S = Path(__file__).resolve().parent
-for script in ('main_figures.py', 'extended_data_figures.py'):
-    print(f'==> Running {script} ...')
-    subprocess.run([sys.executable, str(S / script)], check=True)
-print('All 15 figures regenerated successfully in ../figures/ (with geometry QA reports in ../qa/).')
+import subprocess, sys
+ROOT = Path(__file__).resolve().parents[1]
+for sc in ["main_figures_v19_en.py", "supp_figures_v19_en.py"]:
+    rc = subprocess.call([sys.executable, str(ROOT / "manuscript_scripts" / sc)])
+    if rc != 0: sys.exit(rc)

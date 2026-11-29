@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "utc": "2026-11-28T14:28:15.832085+00:00",
+  "max_energy_balance_residual_rel": 5.140813730839183e-13,
+  "total_u1_records": 2424,
+  "factorial_records": 64,
+  "control_records": 96
+}

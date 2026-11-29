@@ -1,0 +1,5 @@
+portfolio,gross_digester_biogas_TWh,plant_gate_raw_biogas_TWh,route1_onsite_electricity_TWh_e,route1_max_recoverable_heat_TWh_th,route2_deliverable_biomethane_TWh,route2_upgrading_electricity_load_TWh_e
+"Existing_Biogas_Fleet (2023 observed, retirement counterfactual)",191.43801359739876,161.9087,64.76348,79.0114456,152.32370496000001,4.569711148800001
+Illustrative_Transition_Ramp (2028 -> 2035 annual range),562.1972214011232,475.4783,190.19132000000002,232.03341039999998,447.3298,13.419894
+Europe-30 Central Sustainable AD (2035),562.1972214011232,475.4783,190.19132000000002,232.03341039999998,447.3298,13.419894
+EU-27 Central Sustainable AD (2035),497.76186816435114,420.9821,168.39284,205.4392648,396.06,11.8818

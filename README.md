@@ -1,92 +1,56 @@
-# Non-fossil sinks and spatial lock-in erode the climate value of European food-waste biomethane power
+# Non-fossil sinks and spatial lock-in erode the climate value of European biomethane power
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24361422.svg)](https://doi.org/10.5281/zenodo.24361422)
 
-**Authors:** Xingwen Cao$^{1,2}$, Zhengguang Liu$^{3}$, Hailong Li$^{4}$, Haoran Zhang$^{1,2,\ast}$ & Lingyue Wang$^{5}$
+Official data, open-source 24-zone and 46-zone paired linear-programming replay benchmarks, full pan-European 30-country / 46-zone dispatch engine, hybrid EU RED II Annex VI Part D life-cycle accounting, and figure-reproduction code for **`v19_en`**.
 
-1. School of Urban Planning and Design, Peking University Shenzhen Graduate School, Shenzhen, Guangdong 518055, China.
-2. Guangdong Provincial Key Laboratory of Energy Transition Risk Perception and Sustainable Governance, Shenzhen, Guangdong 518055, China.
-3. Department of Chemical Engineering, University of Manchester, Manchester M13 9PL, UK.
-4. Future Energy Center, Mälardalen University, 72123 Västerås, Sweden.
-5. School of Information Management, Xinjiang University of Finance and Economics, Urumqi, 830012, China.
-
-$\ast$ **Correspondence:** Haoran Zhang (`h.zhang@pku.edu.cn`)
+- **Authors**: Xingwen Cao, Zhengguang Liu, Hailong Li, Haoran Zhang\*, and Lingyue Wang
+- **Correspondence**: Haoran Zhang (`h.zhang@pku.edu.cn`)
+- **Permanent Zenodo Archive**: https://doi.org/10.5281/zenodo.24361422
+- **GitHub Repository**: https://github.com/CAOXINGWEN/europe-biomethane-power-value
 
 ---
 
-## Overview
+## 1. Clean-Room Verification (Zero Commercial Solver or External Data Required)
 
-This repository provides the complete processed source datasets, an open-source paired linear-programming (LP) dispatch benchmark, publication figure-generation scripts, an independent numerical verification suite, and the multi-stage model code supporting all findings in **"Non-fossil sinks and spatial lock-in erode the climate value of European food-waste biomethane power"**.
+Clone or copy this repository into **any isolated directory** (e.g. `/tmp/cleanroom_test`) with Python $\ge 3.9$ and install lightweight open-source dependencies (`pip install -r requirements.txt`), then run:
 
-Key analytical components covered in this repository:
-- **Pan-European multi-horizon paired dispatch (2028–2035):** 15 countries (24 market zones) across 36 historical weather years (8,760 hourly steps per year) under the ENTSO-E 2025 European Resource Adequacy Assessment (*National Trends*) trajectory.
-- **Causal factorial decompositions:** Exact Shapley and Möbius attributions for fixed-2035-feedstock $2^3$ system-mechanism experiments (wind/solar availability $V$, fossil/carbon dispatch cost $C$, and system background $B$) and $2^2$ scale-versus-composition experiments (7.30 TWh Central food waste vs 151.41 TWh existing biogas fleet).
-- **Operational biowaste plant benchmarks:** Full-year 8,760-hour paired dispatch, nodal capacity swaps, and measured cogeneration-versus-upgrading parity thresholds for **Pinerolo** (northern Italy, zone `ITN1`) and **Berlin Ruhleben** (Germany, zone `DE00`).
-- **Dual energy-closure & parity boundaries:** Deliverable-biomethane and equal-raw-biogas closure bases across 110,592 equal-leakage cases, 270 joint asymmetric-leakage cells in 2035, and 36 constrained grid-access rollout scenarios.
-
----
-
-## Repository Structure
-
-| Path | Description |
-|---|---|
-| `source_data/` | All CSV, JSON, NPY, and GeoJSON datasets underlying Figs. 1–4, Extended Data Figs. 1–10, Supplementary Fig. S1, and Supplementary Tables S1–S6, plus `Source_Data_v17.xlsx` and `data_dictionary.csv`. |
-| `example/` | Self-contained 168-hour two-stage lexicographic LP replay benchmark (`replay.py` + compressed `.npz` inputs) using only open-source `SciPy` (`HiGHS` dual-simplex solver) with zero commercial solver license required. |
-| `scripts/` | Standalone scripts to reproduce all 15 figures (`reproduce_all_figures.py`, `main_figures.py`, `extended_data_figures.py`) and verify all headline numbers, Shapley/Möbius attributions, and plant benchmarks (`verify_results.py`). |
-| `figures/` | Pre-rendered vector PDFs and high-resolution PNGs for Figs. 1–4, Extended Data Figs. 1–10, and Supplementary Fig. S1. |
-| `model_code/` | Full Python model and post-processing scripts across all experimental stages (`00_adequacy_siting_v35` through `04_facility_benchmarks_de_it`), indexed in `model_code/code_manifest.csv`. |
-| `CITATION.cff` / `.zenodo.json` | Machine-readable citation and Zenodo archival metadata. |
-| `SHA256SUMS.txt` | Cryptographic SHA-256 checksums of every file in this repository. |
-
----
-
-## Quickstart (Under 1 Minute)
-
-### 1. Set up Python environment
-
-Using `pip`:
 ```bash
-pip install -r requirements.txt
-```
-Or using `conda` / `mamba`:
-```bash
-conda env create -f environment.yml
-conda activate biomethane-grid-v17
-```
+# 1) Solve two 46-zone pan-European ERAA 2025 paired LPs (168 h, April 2035 WS03) via SciPy HiGHS (~6 s):
+#    - Case A: Europe-30 Central sustainable AD raw biogas (475.48 TWh_raw/yr -> 190.19 TWhe/yr)
+#    - Case B: Coupled existing biogas fleet repurposing (161.91 TWh_raw/yr retirement + upgrading load)
+python example/replay_46zone.py
 
-### 2. Run the open-source 168-hour paired LP dispatch benchmark
-
-Solves stage-1 unserved-energy minimization and stage-2 dispatch-cost minimization via `scipy.optimize.linprog(method="highs-ds")` for both Pinerolo (`ITN1`) and pan-European injection (April 2035, weather year WS17) in ~5 seconds:
-```bash
+# 2) Solve 24-zone subnetwork Pinerolo (ITN1) & regional paired LPs via SciPy HiGHS (~5 s):
 python example/replay.py
-```
 
-### 3. Verify all manuscript numbers and exact Shapley/Möbius attributions
+# 3) Run full clean-room SHA-256 provenance, exact Shapley/Mobius, functional-unit ledger, RED II LCA & QA suite:
+python manuscript_scripts/qa_v19_en.py
+# (or equivalently: python scripts/verify_results.py)
 
-Recomputes headline 36-weather trajectories, exact $2^3$ and $2^2$ Shapley/Möbius decompositions, Berlin Ruhleben & Pinerolo annual benchmarks, and the 270-cell / 36-rollout parity boundaries directly from `source_data/`:
-```bash
-python scripts/verify_results.py
-```
-
-### 4. Reproduce all Main, Extended Data, and Supplementary figures
-
-Regenerates Figs. 1–4, Extended Data Figs. 1–10, and Supplementary Fig. S1 (exporting PDF, SVG, PNG, and 600-dpi TIFF):
-```bash
+# 4) Regenerate all 4 main figures and 11 Extended Data / Supplementary figures from source_data/:
 python scripts/reproduce_all_figures.py
 ```
 
 ---
 
-## Full-Horizon Dispatch Campaigns (`model_code/`)
+## 2. Repository Layout
 
-Full 8,760-hour multi-year campaign batches (`1,273` runs in `02_decarbonization_trajectory_v37`, `121` factorial runs in `03_factorial_and_boundaries_v38`, and full-year weekly/monthly anchored site runs in `04_facility_benchmarks_de_it`) were executed on Linux workstations using Cardinal Optimizer (`coptpy`, COPT v8.0) for multi-threaded barrier/dual-simplex throughput and cross-checked with open-source `SciPy HiGHS`. Raw public ENTSO-E ERAA 2025 climate-year time series (~840 MB across 24 zones and 36 weather years) are obtainable directly from [ENTSO-E ERAA 2025](https://www.entsoe.eu/outlooks/eraa/).
-
-## Acknowledgements
-
-This work was supported by the National Natural Science Foundation of China (Grant Nos. 52472316, 52341203, and 52461160297); the Science and Technology Strategic Consulting Project of the Chinese Academy of Engineering (Project No. 2025-HZ-31); the Guangdong Basic and Applied Basic Research Foundation (Grant No. 2025A1515010251); the Shenzhen Natural Science Foundation in Basic Research Fund (Grant No. JCYJ20250604175822030); the Research Project of the State-owned Assets Supervision and Administration Commission of the State Council (SASAC) (Project No. SASAC-RC2026-10); the Key-Area Research and Development Program of Guangdong Province (Grant No. 2025B0909040001); the Shenzhen Science and Technology Program (Project No. KQTD20221101093604016); and the Natural Science Foundation of Xinjiang Uygur Autonomous Region (Grant No. 2026D01C342). This work was also supported by the High-performance Computing Platform of Peking University.
+- `example/`:
+  - `replay_46zone.py` + `case_46zone_2035_ws03.npz`: Self-contained **46-zone pan-European ERAA 2025** paired linear-programming benchmark solved with open-source `scipy.optimize.linprog(..., method='highs')` and verified to `< 1e-4` against Cardinal Optimizer (COPT).
+  - `replay.py` + `cases.npz`: Self-contained 24-zone subnetwork facility and regional 168-hour paired LP benchmark.
+- `source_data/` & `Source_Data_v19_en.xlsx`: All 95+ CSV/JSON/GeoJSON source tables underlying Figs. 1--4, Extended Data Figs. 1--10, Supplementary Fig. S1, and Supplementary Tables S1--S12, with full SHA-256 verification (`source_manifest.json`).
+- `dispatch_v39/`: Full 46-zone (30-country) ERAA 2025 National Trends preprocessing (`inputs39.py`), single-objective `VOLL = 100,000 EUR/MWh` two-level 6-hour hydro-anchored monthly dual-simplex LP engine (`lp_core39.py`), accounting (`accounting39.py`), and campaign runner (`run_v39_suite.py`).
+- `closure_v40/` & `closure_v41/`: Two-stage lexicographic LP cross-checks, expanded 13-case monolithic 8,760-hour LP verification (including array-matched country-group lignite costs), 36-weather coupled existing-fleet retirement & upgrading-load dispatch, unified plant-gate raw-biogas (`K = 0.9408`) trajectories, direct 50%-pipeline-access LP validation, forward upgrading/heat-pump electricity load checks, and 50% slower VRE growth sensitivity.
+- `manuscript_scripts/` & `scripts/`: Figure-plotting, LaTeX table generation, and clean-room QA verification scripts.
+- `figures/`: Vector PDF and high-resolution PNG previews of all 15 manuscript and supplementary figures.
 
 ---
 
-## License & Citation
+## 3. External Raw Input Data Sources (for Rebuilding Full Multi-Terabyte Raw Campaigns)
 
-Code is released under the **MIT License** and processed source datasets/figures under **CC BY 4.0** (see `LICENSE`). Please cite the accompanying paper and `CITATION.cff` when using these materials.
+Full continental raw-data preprocessing (`dispatch_v39/inputs39.py`, controlled via `export BIOMETHANE_DATA_ROOT=/path/to/raw_inputs`) ingests publicly available primary datasets:
+1. **ENTSO-E ERAA 2025 National Trends** demand, PECD variable renewable profiles, hydro inflows, thermal/storage capacities, commodity prices, and NTC interconnectors: https://www.entsoe.eu/outlooks/eraa/
+2. **JRC ENSPRESO** harmonized EU-28 biomass potentials (`MINBIOGAS1`, `MINBIOAGRW1`, `MINBIOMUN1`, `MINBIOSLU1`, `MINBIOFRSR1a`, `MINBIOWOOW1`): https://data.jrc.ec.europa.eu/collection/id-00138
+3. **Eurostat** (`nrg_bal_peh`, `nrg_bal_c`, `env_wasfw`), **UK DUKES Table 6.4**, and **Swiss SFOE** statistics for 2023 observed biogas electricity generation and Norway/Switzerland residual biomass harmonization.
+4. **Cardinal Optimizer (COPT >= 7.1)** Python interface (`coptpy`) for full 36-weather $\times$ 8,760-hour campaigns (academic license available at https://www.shanshu.ai/copt). All bundled verification scripts and single-case 24-zone/46-zone LP benchmarks run natively on open-source **SciPy HiGHS** without COPT.

@@ -1,0 +1,31 @@
+country_code,country_name,eu27,eu28,legacy15,observed_biogas_GEP_2023_GWh,fleet_fuel_TWh,observed_all_biogases_2023_TWh,observed_natgas_consumption_2023_TWh,foodwaste_v37_2035_TWh,fleet_source
+AT,Austria,True,True,True,673.732,1.6843299999999999,2.197629,68.533757,0.183492735929678,Eurostat nrg_bal_peh R5300 GEP 2023 / 0.40
+BE,Belgium,True,True,True,1046.9,2.61725,3.033944,141.952631,0.1809026577819379,Eurostat nrg_bal_peh R5300 GEP 2023 / 0.40
+BG,Bulgaria,True,True,True,165.79,0.414475,0.5256190000000001,25.263474,0.0549448872091895,Eurostat nrg_bal_peh R5300 GEP 2023 / 0.40
+CH,Switzerland,False,False,False,442.0,1.105,1.65,31.2,,Swiss Federal Office of Energy (SFOE) Renewable Energy Statistics 2023 (442 GWh_e / 0.40)
+CY,Cyprus,True,True,False,53.873,0.13468249999999998,0.141231,0.0,,Eurostat nrg_bal_peh R5300 GEP 2023 / 0.40
+CZ,Czechia,True,True,True,2601.751,6.5043775,6.948955,66.947766,0.1438399847462706,Eurostat nrg_bal_peh R5300 GEP 2023 / 0.40
+DE,Germany,True,True,True,34238.0,85.595,90.209444,745.036387,1.7121550956756186,Eurostat nrg_bal_peh R5300 GEP 2023 / 0.40
+DK,Denmark,True,True,True,521.354,1.303385,8.833354,15.352909,0.1428870856895757,Eurostat nrg_bal_peh R5300 GEP 2023 / 0.40
+EE,Estonia,True,True,False,3.314,0.008285,0.249184,2.946198,,Eurostat nrg_bal_peh R5300 GEP 2023 / 0.40
+ES,Spain,True,True,True,1009.0,2.5225,4.021110999999999,293.411065,0.2662451254130729,Eurostat nrg_bal_peh R5300 GEP 2023 / 0.40
+FI,Finland,True,True,False,258.929,0.6473224999999999,2.153333,14.742672,,Eurostat nrg_bal_peh R5300 GEP 2023 / 0.40
+FR,France,True,True,True,3121.967,7.804917499999999,22.14198,337.95120199999997,0.9158195399088028,Eurostat nrg_bal_peh R5300 GEP 2023 / 0.40
+GB,United Kingdom,False,True,True,8352.485420621446,20.881213551553614,31.8,715.0,1.1420630046367706,"UK DESNZ DUKES 6.4 (2023 biogas fuel for electricity, 11.63 GWh/ktoe)"
+GR,Greece,True,True,True,600.102,1.500255,1.892633,46.208135,0.1506302346934581,Eurostat nrg_bal_peh R5300 GEP 2023 / 0.40
+HR,Croatia,True,True,True,340.7,0.8517499999999999,0.939056,26.618425,0.0382896279708372,Eurostat nrg_bal_peh R5300 GEP 2023 / 0.40
+HU,Hungary,True,True,False,320.0,0.8,1.099583,82.14825,,Eurostat nrg_bal_peh R5300 GEP 2023 / 0.40
+IE,Ireland,True,True,False,149.612,0.37403,0.604356,48.140572999999996,,Eurostat nrg_bal_peh R5300 GEP 2023 / 0.40
+IT,Italy,True,True,True,7483.761,18.7094025,23.399123,585.332272,1.7811468139635072,Eurostat nrg_bal_peh R5300 GEP 2023 / 0.40
+LT,Lithuania,True,True,False,116.3,0.29075,0.455,14.512986000000001,,Eurostat nrg_bal_peh R5300 GEP 2023 / 0.40
+LU,Luxembourg,True,True,False,55.361,0.13840249999999998,0.20743,5.732399999999999,,Eurostat nrg_bal_peh R5300 GEP 2023 / 0.40
+LV,Latvia,True,True,False,181.444,0.45360999999999996,0.499329,7.9797839999999995,,Eurostat nrg_bal_peh R5300 GEP 2023 / 0.40
+MT,Malta,True,True,False,9.611,0.0240275,0.030254,3.921208,,Eurostat nrg_bal_peh R5300 GEP 2023 / 0.40
+NL,Netherlands,True,True,False,704.1,1.76025,5.207053,258.013728,,Eurostat nrg_bal_peh R5300 GEP 2023 / 0.40
+NO,Norway,False,False,False,0.541,0.0013525,0.749544,54.109358,,Eurostat nrg_bal_peh R5300 GEP 2023 / 0.40
+PL,Poland,True,True,False,1482.428,3.70607,4.742113000000001,183.325345,,Eurostat nrg_bal_peh R5300 GEP 2023 / 0.40
+PT,Portugal,True,True,True,251.254,0.628135,1.108701,44.415641,0.2416389630415654,Eurostat nrg_bal_peh R5300 GEP 2023 / 0.40
+RO,Romania,True,True,True,65.651,0.16412749999999998,0.212588,91.161271,0.3246482868502102,Eurostat nrg_bal_peh R5300 GEP 2023 / 0.40
+SE,Sweden,True,True,False,14.0,0.035,2.068889,8.355872,,Eurostat nrg_bal_peh R5300 GEP 2023 / 0.40
+SI,Slovenia,True,True,True,93.519,0.23379750000000002,0.266715,7.669057,0.0211711438466315,Eurostat nrg_bal_peh R5300 GEP 2023 / 0.40
+SK,Slovakia,True,True,False,406.0,1.015,1.239167,41.981421000000005,,Eurostat nrg_bal_peh R5300 GEP 2023 / 0.40
