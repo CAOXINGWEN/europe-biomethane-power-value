@@ -149,7 +149,7 @@ def ed1_system_resources():
     all30 = float(s35.loc['Central', 'observed_all_biogases_2023_TWh'])
     sng30 = float(s35.loc['Central', 'total_with_biosng_TWh'])
     bars_e = [
-        ('Food waste\n(v17, 15)', 7.30, C['foodwaste']),
+        ('Food waste\n(15 nations)', 7.30, C['foodwaste']),
         ('Biogas fleet\n(2023, 30)', fl30, C['fleet']),
         ('All biogas\n(2023, 30)', all30, C['blue']),
         ('EU-27 AD\n(2035)', eu27_c35, C['teal']),
@@ -333,7 +333,7 @@ def ed3_flexible_reserve():
         mu_a = vals_a.mean()
         a.plot([i + 0.04, i + 0.36], [mu_a, mu_a], color=INK, lw=1.1, zorder=5)
         a.text(i + 0.22, mu_a + 1.1, f'{mu_a:.2f}', fontsize=7.0, ha='center', va='bottom', weight='bold', color=INK)
-    a.text(0.02, 0.96, '24-zone legacy reserve (6.2–7.3 TWh) · shortfall yrs: 28, 28, 28, 23 / 36', transform=a.transAxes,
+    a.text(0.02, 0.96, '24-zone peaking reserve (6.2–7.3 TWh) · shortfall yrs: 28, 28, 28, 23 / 36', transform=a.transAxes,
            fontsize=7.0, ha='left', va='top', color=MUTED)
     a.set_xticks(range(4), [str(y) for y in YEARS])
     a.set_xlim(-0.48, 3.55)

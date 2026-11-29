@@ -120,7 +120,7 @@ mono_qa = json.loads((SD / 'monolithic_vs_monthly_anchor_qa.json').read_text())
 lex_df = pd.read_csv(SD / 'exp1_lexicographic_vs_voll.csv')
 val_rows = []
 mono_name_map = {
-    'Legacy15_FoodWaste': 'Legacy-15 food waste',
+    'Legacy15_FoodWaste': 'Municipal food waste (15-nation)',
     'Fleet': 'Existing biogas fleet',
     'PL': 'Poland (PL)', 'DE': 'Germany (DE)', 'FR': 'France (FR)', 'AT': 'Austria (AT)', 'CY': 'Cyprus (CY)',
     'Central_2028_WS06_dry': 'Central AD (2028, dry)',
@@ -129,8 +129,8 @@ mono_name_map = {
     'Central_2035_WS20_high_curt': 'Central AD (2035, high VRE)',
     'Scale_1000TWh_2035_WS06': '1,000 TWh scale (2035)',
     'Scale1000TWh_2035_WS06': '1,000 TWh scale (2035)',
-    'Fact_B2035_V2028_C2035_WS03': 'Factorial B35/V28/C35 (exact)',
-    'Factorial_B35_V28_C35_WS03': 'Factorial B35/V28/C35 (exact)',
+    'Fact_B2035_V2028_C2035_WS03': 'Factorial B35/V28/C35',
+    'Factorial_B35_V28_C35_WS03': 'Factorial B35/V28/C35',
 }
 for c_rec in mono_qa['cases']:
     cname = mono_name_map.get(str(c_rec['case']), str(c_rec['case']).replace('_', ' '))
@@ -377,13 +377,13 @@ for q_chk in [1.00, 0.75]:
     lp_cum = sum(float(np.interp(y, [2028, 2030, 2033, 2035], [sub50.loc[yr, 'coupled_lp_50pct_Mt'] for yr in [2028, 2030, 2033, 2035]])) for y in all_y)
     mx_cum = sum(float(np.interp(y, [2028, 2030, 2033, 2035], [sub50.loc[yr, 'linear_mix_50pct_Mt'] for yr in [2028, 2030, 2033, 2035]])) for y in all_y)
     roll_rows.append([
-        f'50\\% access check: Ramp ($q={q_chk:.2f}$, 8w)',
+        f'50\\% access benchmark: Ramp ($q={q_chk:.2f}$, 8w)',
         '2,550 (1,200 grid)',
         f'LP: {lp_cum:.1f}',
         f'Mix: {mx_cum:.1f}',
         f'$\\Delta$: {lp_cum - mx_cum:+.2f}',
         f'{100.0*(lp_cum - mx_cum)/max(abs(lp_cum),1e-6):+.2f}\\%',
-        'Verifies linear-mix accuracy',
+        '46-zone LP vs linear mix',
     ])
 write_table(
     'rollout_decomp_table',
@@ -406,7 +406,7 @@ lit_rows = [
      'Couples 24-zone and 46-zone hourly paired dispatch, fixed-supply Shapley attribution and 2035 Pinerolo plus Berlin Ruhleben plant benchmarks.'],
     [r'Styles et al.\citep{Styles2016Biogas}',
      'Consequential life-cycle comparison of manure, food-waste and agricultural digestion across power and biomethane uses.',
-     'Separates national spatial lock-in from 21--61-fold volume scale across 30 countries and contrasts hybrid RED II Part D full-LCA vs energy-stage opportunity costs.'],
+     'Separates national spatial lock-in from 21--61-fold volume scale across 30 countries and contrasts RED II Annex VI full-LCA balances with energy-stage opportunity costs.'],
     [r'Pasciucco et al.\citep{pasciucco2023}',
      'Sludge and biowaste co-digestion pathways under prospective average electricity and transport counterfactuals.',
      'Replaces exogenous average grid factors with endogenous 30-country thermal, flexible-load, curtailment and cross-border clearing.'],

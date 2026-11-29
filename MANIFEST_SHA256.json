@@ -21,11 +21,11 @@
       "bytes": 1235
     },
     "README.md": {
-      "sha256": "faa3d6ca5995bdd380be1e4102dd344a0b9352434f0a8cf632fff0b3ac19a2ad",
-      "bytes": 4740
+      "sha256": "54ee0a3513183aa4f370bf3b228ea92053128ad958f4e54677c9b3faee86048a",
+      "bytes": 4664
     },
     "Source_Data_v19_en.xlsx": {
-      "sha256": "d35fd712686a718f28b4d001fbee331f4c77964904a2a4013ca8ac0b3a327ee3",
+      "sha256": "938df063dd0d83329dbf297a0b2655dcf54aa5a6f3a1fbdd60d7cfc31c33e924",
       "bytes": 2071120
     },
     "closure_v40/run_v40_closure.py": {
@@ -133,7 +133,7 @@
       "bytes": 656225
     },
     "figures/figED10_costs_pathways.pdf": {
-      "sha256": "eba50b3fd026af8561805fefdb2121fed965840c3f4426a91a37217426e57f3a",
+      "sha256": "e4791e99c2491f2978eec05b513c007bffddab02912ea47d128297f031d593d0",
       "bytes": 44450
     },
     "figures/figED10_costs_pathways.png": {
@@ -141,15 +141,15 @@
       "bytes": 258530
     },
     "figures/figED1_system_resources.pdf": {
-      "sha256": "3572d10032c8a9cb95ebed4d35633a9b9ee310ab929990012407cda18b966f0c",
-      "bytes": 124937
+      "sha256": "b51d8b69e649d8efb09943d51141310b4672ec57eeb983fa0dea746f770ec0e8",
+      "bytes": 124787
     },
     "figures/figED1_system_resources.png": {
-      "sha256": "0229482c9682961d6f98c70969474eb617205b25a57ffe179430cea3b3fcc04d",
-      "bytes": 440337
+      "sha256": "c6651300e3242e6aeeaa987ba240d065df857557a1a2388f2bdff54310493713",
+      "bytes": 441199
     },
     "figures/figED2_weather_methane.pdf": {
-      "sha256": "5b7ab7d705ca205e5760f9f40c2ce75387e0b340601ef3b71ee7dbc59d2672be",
+      "sha256": "61038593f5a4160eff894d8c71abd49f4c50acb1577b451f389a31a9b6b6e6d1",
       "bytes": 75307
     },
     "figures/figED2_weather_methane.png": {
@@ -157,15 +157,15 @@
       "bytes": 277835
     },
     "figures/figED3_flexible_reserve.pdf": {
-      "sha256": "c24805e300f32b85622c153ac288a44c11504d692224eb577f3e51383491a43a",
+      "sha256": "91327f712037cde141d13855183b19c9248182f71e811c5c65e7d0e577f08645",
       "bytes": 52201
     },
     "figures/figED3_flexible_reserve.png": {
-      "sha256": "c13853941ad0803ee32e893ba6e0138d81fe8f82e7dd5b17b42503deb362433b",
-      "bytes": 307091
+      "sha256": "1253fd1ba1502ad3dd3e916bb9b8f963816623f02f2ddd16a6dd3e002e2b9308",
+      "bytes": 307357
     },
     "figures/figED4_temporal_prices.pdf": {
-      "sha256": "47818c94efb3894535d2a268d32a949ef0f35974b838f49fdb7024e0104c09ce",
+      "sha256": "89441887fa3af8daf93e314529a705d39df77ce81462cc7b76401407638e201a",
       "bytes": 91206
     },
     "figures/figED4_temporal_prices.png": {
@@ -173,7 +173,7 @@
       "bytes": 132910
     },
     "figures/figED5_factorial.pdf": {
-      "sha256": "a72b11af87b4f5dfe4db75e4591a34d96097f70a876cfaa1cdbe84797e00174a",
+      "sha256": "408de74d804625880e1c8401a66cf828cbe3ecb1a33a09b058db5381073fd0c5",
       "bytes": 66092
     },
     "figures/figED5_factorial.png": {
@@ -181,7 +181,7 @@
       "bytes": 296719
     },
     "figures/figED6_robustness.pdf": {
-      "sha256": "1413758e136c07867fa7c34149e176dfcbab72c35eba8b80c745fb8ff62d846e",
+      "sha256": "a68fab53a62fd3235b72f8a79cc3a9a6dbbb496c6aa6b1eefbc39c798e32e6a3",
       "bytes": 40662
     },
     "figures/figED6_robustness.png": {
@@ -189,7 +189,7 @@
       "bytes": 326479
     },
     "figures/figED7_country_spillover.pdf": {
-      "sha256": "4d8a52adc1adbb3ea99a2b2b3785b707eb05183d17b698978f8f5d37d50050d8",
+      "sha256": "ac3e6d0cda4743377799a7a6440d70e69a9c0e8df544131940e02d85e2dac031",
       "bytes": 85055
     },
     "figures/figED7_country_spillover.png": {
@@ -197,7 +197,7 @@
       "bytes": 189803
     },
     "figures/figED8_de_it_sites.pdf": {
-      "sha256": "d0784df328bebb19ac7d8c4c994871f2605daf91b61c02af48b6b9dea6d35f71",
+      "sha256": "da7f61eb4aee17ed1e3be4f2b60a10c5e0a110cf38ab3497e224aa37168b01eb",
       "bytes": 37163
     },
     "figures/figED8_de_it_sites.png": {
@@ -205,7 +205,7 @@
       "bytes": 343650
     },
     "figures/figED9_product_boundaries.pdf": {
-      "sha256": "a4c646cfe17f45792c1663f438b99224c1ec452c9fda0bac20396263f872b8a1",
+      "sha256": "cca8fe6c0230d63b22ead49aa18afe3f6f4b6f751c90ee3e59e0c0f41445cccd",
       "bytes": 43476
     },
     "figures/figED9_product_boundaries.png": {
@@ -213,7 +213,7 @@
       "bytes": 319796
     },
     "figures/figS1_legacy_adequacy.pdf": {
-      "sha256": "aba9b1a033fe3f8b1f6ddf3725f6c2b43431fb5af7bb6cfa5ad329f665680a17",
+      "sha256": "8176ab89421d48df93f87e069b238ba283700e49c0ca486f5b946defd55a32da",
       "bytes": 68403
     },
     "figures/figS1_legacy_adequacy.png": {
@@ -225,28 +225,28 @@
       "bytes": 25414
     },
     "manuscript_scripts/build_text_assets_v19_en.py": {
-      "sha256": "d02cb37d95f606f32aef750534bb25ad39d489af0fa6122b2dc5e6aacf59821f",
-      "bytes": 24977
+      "sha256": "41c91cc56bd2385fd94e126c77882776f7827107b7697cee254ff0bec592ef37",
+      "bytes": 24979
     },
     "manuscript_scripts/main_figures_v19_en.py": {
       "sha256": "bd1d8d7a08f1afcad8e06b1b90fd672fc6996575d5eb943e8e5fe2654c8b91d9",
       "bytes": 86678
     },
     "manuscript_scripts/qa_v19_en.py": {
-      "sha256": "24453be980b0dacd27c710672deeff94b9ee4867431f9c9e83a20f31f77b37c1",
-      "bytes": 23652
+      "sha256": "cd1fbfddf6ad9cd5c0cf346a414c15b69e8975ee9115af9d8a9b723deb9ae085",
+      "bytes": 23856
     },
     "manuscript_scripts/style_v19_en.py": {
       "sha256": "749de9f0e641c3cd610a14fd9ae9eb80af3f808ad5bb3b53682467f919e86f4e",
       "bytes": 13305
     },
     "manuscript_scripts/supp_figures_v19_en.py": {
-      "sha256": "dc467ce896018cfbef55d28e446e31f46d1b906ef7250c9ed07698c773050476",
-      "bytes": 85443
+      "sha256": "3f59c9283ce8816e9705c8f6c95c0e6a67d8a9e12ab2cd18029303f78d63f7ef",
+      "bytes": 85447
     },
     "manuscript_scripts/sync_prose_v19_en.py": {
-      "sha256": "93f8437c7e04be6be268be727ff37d18ece7b60558467d84ed059b69aef5467d",
-      "bytes": 148353
+      "sha256": "2903a4b2afb0e8ae862301799fd1ccf59f786caf5a21c6b603cd735e86a4dbd1",
+      "bytes": 128533
     },
     "manuscript_scripts/sync_source_data_v19_en.py": {
       "sha256": "6226e11f6ad49d46036cb4186c98bcd81e0c03b2480c9e41fb98a32aa44276b1",

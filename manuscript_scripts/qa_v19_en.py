@@ -245,7 +245,9 @@ if IS_FULL_MANUSCRIPT:
         'delve', 'pivotal', 'underscores', 'testament', 'tapestry', 'shed light on',
         'it is worth noting', 'it should be noted', 'it must be emphasized', 'comprehensive landscape',
         'in summary,', 'in conclusion,', 'to summarize,',
-        'price scissors', 'practically vanishes', 'run harder', 'k-adjusted', 'unadjusted', 'closes eraa'
+        'price scissors', 'practically vanishes', 'run harder', 'k-adjusted', 'unadjusted', 'closes eraa',
+        'retired-counterfactual', 'array-matched', 'uncalibrated', 'without supply confounding',
+        'never double-counted', 'fails to restore', 'clean-room verification', 'legacy food', 'legacy 15'
     ]
     for marker in banned_en:
         check('anti_ai_cliche_absent:' + marker, marker not in tex.lower())

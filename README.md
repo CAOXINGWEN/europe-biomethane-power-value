@@ -2,7 +2,7 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24361422.svg)](https://doi.org/10.5281/zenodo.24361422)
 
-Official data, open-source 24-zone and 46-zone paired linear-programming replay benchmarks, full pan-European 30-country / 46-zone dispatch engine, hybrid EU RED II Annex VI Part D life-cycle accounting, and figure-reproduction code for **`v19_en`**.
+Official data, open-source 24-zone and 46-zone paired linear-programming replay benchmarks, full pan-European 30-country / 46-zone dispatch engine, EU RED II Annex VI Part D and JRC EUR 27215 EN life-cycle accounting, and figure-reproduction code for **`v19_en`**.
 
 - **Authors**: Xingwen Cao, Zhengguang Liu, Hailong Li, Haoran Zhang\*, and Lingyue Wang
 - **Correspondence**: Haoran Zhang (`h.zhang@pku.edu.cn`)
@@ -41,8 +41,8 @@ python scripts/reproduce_all_figures.py
   - `replay.py` + `cases.npz`: Self-contained 24-zone subnetwork facility and regional 168-hour paired LP benchmark.
 - `source_data/` & `Source_Data_v19_en.xlsx`: All 95+ CSV/JSON/GeoJSON source tables underlying Figs. 1--4, Extended Data Figs. 1--10, Supplementary Fig. S1, and Supplementary Tables S1--S12, with full SHA-256 verification (`source_manifest.json`).
 - `dispatch_v39/`: Full 46-zone (30-country) ERAA 2025 National Trends preprocessing (`inputs39.py`), single-objective `VOLL = 100,000 EUR/MWh` two-level 6-hour hydro-anchored monthly dual-simplex LP engine (`lp_core39.py`), accounting (`accounting39.py`), and campaign runner (`run_v39_suite.py`).
-- `closure_v40/` & `closure_v41/`: Two-stage lexicographic LP cross-checks, expanded 13-case monolithic 8,760-hour LP verification (including array-matched country-group lignite costs), 36-weather coupled existing-fleet retirement & upgrading-load dispatch, unified plant-gate raw-biogas (`K = 0.9408`) trajectories, direct 50%-pipeline-access LP validation, forward upgrading/heat-pump electricity load checks, and 50% slower VRE growth sensitivity.
-- `manuscript_scripts/` & `scripts/`: Figure-plotting, LaTeX table generation, and clean-room QA verification scripts.
+- `closure_v40/` & `closure_v41/`: Two-stage lexicographic LP benchmarks, 13-case monolithic 8,760-hour LP benchmarks, 36-weather existing-fleet retirement & upgrading-load dispatch, plant-gate raw-biogas (`K = 0.9408`) trajectories, 50%-pipeline-access LP benchmarks, forward upgrading/heat-pump electricity load runs, and 50% slower VRE growth sensitivity.
+- `manuscript_scripts/` & `scripts/`: Figure-plotting, LaTeX table generation, and reproducibility verification scripts.
 - `figures/`: Vector PDF and high-resolution PNG previews of all 15 manuscript and supplementary figures.
 
 ---
