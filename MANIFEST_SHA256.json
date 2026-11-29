@@ -25,8 +25,8 @@
       "bytes": 4664
     },
     "Source_Data_v19_en.xlsx": {
-      "sha256": "938df063dd0d83329dbf297a0b2655dcf54aa5a6f3a1fbdd60d7cfc31c33e924",
-      "bytes": 2071120
+      "sha256": "45c9743a86e474309780a3da24c10a96125a9c199e74ac26233afcf526f59926",
+      "bytes": 2071103
     },
     "closure_v40/run_v40_closure.py": {
       "sha256": "53e80c191d9146512e1fef8e0919f61d7d1c3a48ea1b1f4a830f0185a95c521b",
@@ -41,8 +41,8 @@
       "bytes": 35528
     },
     "closure_v41/synthesize_v41_and_sync_v19.py": {
-      "sha256": "7d9126f229bae94e8e06f4c387cb51609f4faa8f7849ca3d58d9a07ac13fc58e",
-      "bytes": 67137
+      "sha256": "0a2b6a8230e67437eef794b7e6a3d41ff4c017e9c500e85601ac629022f5b7a1",
+      "bytes": 67107
     },
     "dispatch_v39/accounting39.py": {
       "sha256": "ceaf2168e721973ac63fc1cc5e599ffee7c7890d49e09126d8239c9d4c59d03c",
@@ -377,8 +377,8 @@
       "bytes": 6407
     },
     "source_data/experiment_coverage_matrix.csv": {
-      "sha256": "09989dbee092df3dc45925d60796a0960790911d8cbe1449b5b5dc82dd2360c2",
-      "bytes": 2775
+      "sha256": "fb375461a347a01086e3c22855c83bffe6b7d24832c003ac8437e155f8ad5e39",
+      "bytes": 2745
     },
     "source_data/feedstock_lca_parameters_v39.json": {
       "sha256": "c49cf46e1c028590a5313f1151add18e0bcfb31e53d2e007ddf793b217d6ed32",
@@ -597,7 +597,7 @@
       "bytes": 1269
     },
     "source_data/source_manifest.json": {
-      "sha256": "ef4875b1ddabf9c6d605249001aa87fc6dfa5fdffc3d755085b9d6ce631157e7",
+      "sha256": "ed85f423289e4f32594fa48a250102a7b1117d23e47626ba08b2c6fdf10d1ad7",
       "bytes": 14051
     },
     "source_data/spillover_30x30_2035.csv": {

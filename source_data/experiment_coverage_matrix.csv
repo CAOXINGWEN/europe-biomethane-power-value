@@ -1,14 +1,14 @@
 Experiment_module,Network_scope,Weather_sample,Horizons,Run_count,Accounting_and_role
-Core continental trajectories (7 portfolios),46 zones (30 countries),36 (WS01-WS36),"2028, 2030, 2033, 2035","288 baselines; 1,008 paired evaluations",Unified plant-gate raw input (Fleet on retirement counterfactual)
+Core continental trajectories (7 portfolios),46 zones (30 countries),36 (WS01-WS36),"2028, 2030, 2033, 2035","288 baselines; 1,008 paired evaluations",Plant-gate raw-biogas basis (fleet baseline retirement)
 Single-country perturbations and Top-6 5x checks,46 zones (30 countries),"8 stratified (WS03, 06, 09, 11, 20, 23, 28, 33)","2028, 2030, 2033, 2035","32 baselines; 1,008 paired evaluations (960 + 48)","Isolated national D, spillover matrix and 5x dose checks"
 Discrete continental scale-saturation curve,46 zones (30 countries),8 stratified,"2028, 2035",16 baselines; 128 paired evaluations,"8 discrete levels (10-1,000 TWh) at Central spatial weights"
-Pure-feedstock spatial portfolios (4 streams),46 zones (30 countries),8 stratified,"2028, 2035",16 baselines; 64 paired evaluations,Plant-gate raw input with hybrid RED II Part D + JRC LCA
+Pure-feedstock spatial portfolios (4 streams),46 zones (30 countries),8 stratified,"2028, 2035",16 baselines; 64 paired evaluations,Plant-gate raw input with RED II Part D + JRC LCA
 Orthogonal 2x2 spatial-vs-scale matrix,46 zones (30 countries),36 (WS01-WS36),2035,36 baselines; 216 off-diagonal + 108 core evaluations,"Homogeneous raw-biogas 2-factor Shapley (7.8, 161.9, 475.5 TWh)"
 "Fixed-supply 2^3 mechanism factorial (B, V, C)",46 zones (30 countries),8 stratified,2028 vs 2035 corners,64 baselines; 64 paired evaluations,Exact 3-factor Shapley and Mobius interactions
 Operational sink-locking dispatch controls,46 zones (30 countries),8 stratified,"2028, 2030, 2033, 2035",96 baselines; 96 paired evaluations,"No flex load, no 72-h gas derating, fixed nuclear"
-"Expanded monolithic 8,760-h LP validation",46 zones (30 countries),"WS03, WS06, WS20","2028, 2035",13 monolithic + 13 anchored pairs,"Exact 8,760-h benchmark for D, sinks and hydro stocks"
-VOLL vs explicit 2-stage lexicographic LP,46 zones (30 countries),Top-4 EENS weathers,"2028, 2035",8 VOLL + 8 two-stage pairs,"Verifies EENS, D, avoided emissions and nodal prices"
+"Monolithic 8,760-h LP benchmark",46 zones (30 countries),"WS03, WS06, WS20","2028, 2035",13 monolithic + 13 anchored pairs,"8,760-h benchmark for D, sinks and hydro stocks"
+VOLL vs explicit 2-stage lexicographic LP,46 zones (30 countries),Top-4 EENS weathers,"2028, 2035",8 VOLL + 8 two-stage pairs,"Compares EENS, D, avoided emissions and nodal prices"
 "Coupled retirement, joint rollout and 50%-access LP",46 zones (30 countries),8 stratified + 36 full,"2028, 2030, 2033, 2035",64 baselines; 416 archived state evaluations,"Coupled fleet retirement, raw ramp, triage and 50% access LP"
-Forward upgrading/HP load and Delayed-VRE 2035,46 zones (30 countries),8 stratified,"2028, 2030, 2033, 2035",40 baselines; 96 paired evaluations (80 + 8),"Forward upgrading (4 yrs), HP (2028/35) and 50% slower VRE"
-Operational facilities (Pinerolo and Ruhleben),24-zone and 46-zone networks,8 stratified,"2028, 2030, 2033, 2035",48 baselines; 64 paired evaluations (64 + 16),Equal raw biogas with measured/assumed parameter split
+Forward upgrading/HP load and slower-VRE 2035,46 zones (30 countries),8 stratified,"2028, 2030, 2033, 2035",40 baselines; 96 paired evaluations (80 + 8),"Forward upgrading (4 yrs), HP (2028/35) and 50% slower VRE"
+Operating-plant benchmarks (Pinerolo and Ruhleben),24-zone and 46-zone networks,8 stratified,"2028, 2030, 2033, 2035",48 baselines; 64 paired evaluations (64 + 16),Equal raw biogas with measured/assumed parameter split
 Flexible adequacy reserve and siting subnetwork,24 zones (15 countries),36 (reserve) / 20 (siting),2028-2035 / 2035,144 reserve + 168 siting evaluations,Subnetwork adequacy reserve and deficit-siting benchmark

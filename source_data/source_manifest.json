@@ -112,8 +112,8 @@
     "bytes": 6407
   },
   "experiment_coverage_matrix.csv": {
-    "sha256": "09989dbee092df3dc45925d60796a0960790911d8cbe1449b5b5dc82dd2360c2",
-    "bytes": 2775
+    "sha256": "fb375461a347a01086e3c22855c83bffe6b7d24832c003ac8437e155f8ad5e39",
+    "bytes": 2745
   },
   "feedstock_lca_parameters_v39.json": {
     "sha256": "c49cf46e1c028590a5313f1151add18e0bcfb31e53d2e007ddf793b217d6ed32",
