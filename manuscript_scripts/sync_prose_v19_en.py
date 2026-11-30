@@ -375,7 +375,7 @@ The authors declare no competing financial or non-financial interests.
     # =========================================================================
     fig_blocks_tex = rf"""\newcommand{{\FigTrajectory}}{{%
 \begin{{figure}}[!tbp]\centering
-\includegraphics[width=\textwidth,height=0.65\textheight,keepaspectratio]{{fig1_trajectory.pdf}}
+\includegraphics[width=\textwidth]{{fig1_trajectory.pdf}}
 \caption{{\textbf{{Grid decarbonization erodes fossil displacement and widens the climate opportunity cost of European biomethane power from 2028 to 2035.}}
 \textbf{{a}}, Unit energy conversion and incremental fossil-fuel displacement per 1.0 MWh of plant-gate raw biogas across continuous on-site power generation ($\eta_e=0.40$), upgrading for gas-grid injection ($K=0.9408$) and compressed natural gas (CNG) road-freight diesel substitution.
 \textbf{{b}}, Paired 36-weather-year incremental fossil-fuel displacement trajectories ($D$, MWh fossil fuel per MWh raw biogas) for Europe-30 Central anaerobic digestion ({c28.biomethane_TWh:.0f}--{c35.biomethane_TWh:.0f} TWh yr$^{{-1}}$ raw biogas, or {c28.deliverable_biomethane_TWh:.0f}--{c35.deliverable_biomethane_TWh:.0f} TWh yr$^{{-1}}$ biomethane; points, grey weather links, kernel densities and bold means), alongside Europe's {fl35.biomethane_TWh:.0f} TWh existing biogas fleet (dotted purple) and the {fw35.biomethane_TWh:.1f} TWh municipal food-waste benchmark (dashed teal).
@@ -388,7 +388,7 @@ The authors declare no competing financial or non-financial interests.
 
 \newcommand{{\FigMechanism}}{{%
 \begin{{figure}}[!tbp]\centering
-\includegraphics[width=\textwidth,height=0.68\textheight,keepaspectratio]{{fig2_mechanism.pdf}}
+\includegraphics[width=\textwidth]{{fig2_mechanism.pdf}}
 \caption{{\textbf{{Wholesale market clearing shifts marginal biomethane electricity from fossil turbines into non-fossil sinks.}}
 \textbf{{a}}, Evolution of 46-zone electricity system response shares per MWh$_e$ of Central biogas generation from 2028 to 2035 across natural gas, coal and oil, nuclear modulation, external imports, renewable curtailment, water electrolysis, power-to-heat and hydrogen-turbine displacement.
 \textbf{{b}}, Site-generation-weighted counterfactual nodal wholesale price duration curves across 8,760 hours in 2028, 2030, 2033 and 2035 relative to gas combined-cycle marginal dispatch cost ranges.
@@ -401,7 +401,7 @@ The authors declare no competing financial or non-financial interests.
 
 \newcommand{{\FigSpatial}}{{%
 \begin{{figure}}[!tbp]\centering
-\includegraphics[width=\textwidth,height=0.69\textheight,keepaspectratio]{{fig3_spatial_scale.pdf}}
+\includegraphics[width=\textwidth]{{fig3_spatial_scale.pdf}}
 \caption{{\textbf{{National electricity-mix divergence, cross-border spillovers and continental saturation govern spatial triage.}}
 \textbf{{a}}, Pan-European choropleth of 2035 single-country incremental fossil-fuel displacement $D$ (MWh per MWh raw biogas; 447.3 TWh yr$^{{-1}}$ sum across national perturbations) across 30 countries, with callouts for key electricity markets.
 \textbf{{b}}, Country-level 2028 versus 2035 displacement trajectories across all 30 nations (bubble area proportional to 2035 sustainable biomethane potential; colour indicates the horizon when energy-stage power abatement crosses below zero).
@@ -414,7 +414,7 @@ The authors declare no competing financial or non-financial interests.
 
 \newcommand{{\FigBoundaries}}{{%
 \begin{{figure}}[!tbp]\centering
-\includegraphics[width=\textwidth,height=0.65\textheight,keepaspectratio]{{fig4_boundaries.pdf}}
+\includegraphics[width=\textwidth]{{fig4_boundaries.pdf}}
 \caption{{\textbf{{Heat-recovery ceilings, co-product credits and deployment timing govern European biomethane climate boundaries.}}
 \textbf{{a}}, Europe-30 Central effective heat-recovery fractions per MWh raw biogas ($K=0.9408$) required for energy-stage break-even ($h_0$, blue squares) and gas-grid parity ($h_*$, teal circles; 36-weather means and ranges relative to the 100\% physical limit).
 \textbf{{b}}, Choropleth maps of weather-mean national grid-parity heat thresholds $h_*$ across 2028, 2030, 2033 and 2035 ($K=0.9408$ per MWh raw input across the 30 national perturbations), showing countries with $h_*\le 100\%$ contracting from {n_hfeas[2028]}/30 to {n_hfeas[2035]}/30 (Cyprus at {c30_35.loc['CY', 'h_match_grid_pct']:.0f}\% and Italy at {c30_35.loc['IT', 'h_match_grid_pct']:.0f}\% in 2035).
@@ -437,7 +437,7 @@ The authors declare no competing financial or non-financial interests.
 \captionsetup[figure]{{name=Extended Data Fig.,justification=justified}}
 
 \begin{{figure}}[!htbp]\centering
-\includegraphics[width=\textwidth,height=0.70\textheight,keepaspectratio]{{figED1_system_resources.pdf}}
+\includegraphics[width=\textwidth]{{figED1_system_resources.pdf}}
 \caption{{\textbf{{Pan-European 46-zone power-system evolution and residual biomethane potentials across 30 countries.}}
 \textbf{{a}}, Installed capacity across all 46 ERAA bidding zones from 2028 to 2035 spanning solar, wind, utility-scale batteries, hydrogen turbines, hydropower, natural gas, nuclear and coal/lignite.
 \textbf{{b}}, Counterfactual fossil-generation share of electricity demand versus renewable curtailment fraction across 36 weather years and four horizons.
@@ -494,7 +494,7 @@ The authors declare no competing financial or non-financial interests.
 \textbf{{h}}, Continental 2035 electricity response-sink shares across six plant-gate supply scales from {fw35.biomethane_TWh:.0f} TWh food waste to {hi35.biomethane_TWh:.0f} TWh High anaerobic digestion.}}\label{{fig:ed6}}\end{{figure}}
 
 \begin{{figure}}[!p]\centering
-\includegraphics[width=\textwidth,height=0.79\textheight,keepaspectratio]{{figED7_country_spillover.pdf}}
+\includegraphics[width=\textwidth]{{figED7_country_spillover.pdf}}
 \caption{{\textbf{{National electricity response signatures, cross-border thermal spillovers and multi-horizon trajectories across 30 countries.}}
 \textbf{{a}}, Signed 2035 electricity response shares across all 30 European nations ordered from highest (Cyprus) to lowest (Norway) fossil displacement.
 \textbf{{b}}, Normalized $30\times 30$ cross-border thermal-displacement spillover matrix in 2035 mapping injecting countries (rows) to countries where fossil units reduce output (columns).
@@ -514,7 +514,7 @@ The authors declare no competing financial or non-financial interests.
 \textbf{{h}}, Berlin Ruhleben equal-loss parity thresholds $q^*$ at 0\% and 50\% heat use in 2028 (98\% and 132\%) versus 2035 (23\% and 57\%).}}\label{{fig:ed8}}\end{{figure}}
 
 \begin{{figure}}[!p]\centering
-\includegraphics[width=\textwidth,height=0.66\textheight,keepaspectratio]{{figED9_product_boundaries.pdf}}
+\includegraphics[width=\textwidth]{{figED9_product_boundaries.pdf}}
 \caption{{\textbf{{Feedstock life-cycle boundaries, asymmetric methane-loss scans and constrained pipeline-access trajectories.}}
 \textbf{{a}}, Comparison of 2035 energy-stage versus statutory RED II Annex VI Part D plus engineering process life-cycle net abatement per MWh plant-gate fuel input across the {c35.biomethane_TWh:.0f} TWh Central mix (60.8\% manure) and pure manure, crop-residue, biowaste and woody Bio-SNG portfolios, showing statutory avoided-manure credits ($e_{{\rm sca}}=-111.9$ g CO$_2$eq per MJ biomethane) lifting both site power ({cm35.full_lca_site_net_25:+.3f} Central; {mn35.full_lca_site_net_25:+.3f} manure) and pipeline injection ({cm35.full_lca_grid_net_25:+.3f} Central; {mn35.full_lca_grid_net_25:+.3f} manure) equally while preserving a $+${min(mn35.opp_cost_grid_minus_site, wd35.opp_cost_grid_minus_site):.2f} to $+${max(mn35.opp_cost_grid_minus_site, wd35.opp_cost_grid_minus_site):.2f} t CO$_2$e per MWh opportunity cost.
 \textbf{{b}}, Pure-feedstock spatial fossil displacement $D$ in 2028 and 2035 across the four plant-gate distributions.

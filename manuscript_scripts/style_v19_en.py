@@ -297,11 +297,46 @@ def countrymap(a, values, cmap=BLUE, norm=None, vmin=0.0, vmax=0.5, zero_color='
     a.set_xlim(X0, X1)
     a.set_ylim(Y0, Y1)
     a.set_aspect(aspect)
+    a._is_countrymap = True
     a.axis('off')
     return matplotlib.cm.ScalarMappable(norm=norm, cmap=cmap)
 
 
+def autofit_horizontal(f, pad_mm=0.30):
+    """Adaptively shift and widen all top-level panels so rendered ink spans [pad_mm, 180 - pad_mm] flush with captions."""
+    fw_mm = f.get_size_inches()[0] / MM
+    tgt_lo = pad_mm / fw_mm
+    tgt_hi = 1.0 - pad_mm / fw_mm
+    top_axes = [a_obj for a_obj in f.axes if getattr(a_obj, '_axes_locator', None) is None]
+    for _ in range(4):
+        f.canvas.draw()
+        rgba = np.asarray(f.canvas.buffer_rgba())[:, :, :3]
+        nonwhite = (rgba < 252).any(axis=2)
+        cols = np.where(nonwhite.any(axis=0))[0]
+        if len(cols) < 2:
+            break
+        w_px = rgba.shape[1]
+        u_lo = float(cols[0]) / w_px
+        u_hi = float(cols[-1] + 1) / w_px
+        if abs(u_lo - tgt_lo) < (0.06 / fw_mm) and abs(u_hi - tgt_hi) < (0.06 / fw_mm):
+            break
+        s = (tgt_hi - tgt_lo) / max(u_hi - u_lo, 1e-6)
+        t = tgt_lo - s * u_lo
+        for a_obj in top_axes:
+            pos = a_obj.get_position()
+            a_obj.set_position([s * pos.x0 + t, pos.y0, s * pos.width, pos.height])
+            if getattr(a_obj, '_is_countrymap', False):
+                cur_asp = a_obj.get_aspect()
+                if cur_asp != 'auto':
+                    cur_num = 1.0 if cur_asp == 'equal' else float(cur_asp)
+                    a_obj.set_aspect(cur_num / s)
+        for txt in f.texts:
+            px, py = txt.get_position()
+            txt.set_position((s * px + t, py))
+
+
 def export(f, name: str):
+    autofit_horizontal(f, pad_mm=0.30)
     f.canvas.draw()
     r = f.canvas.get_renderer()
     w, h = f.canvas.get_width_height()

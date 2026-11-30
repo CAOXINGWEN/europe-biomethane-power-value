@@ -47,17 +47,17 @@ def ed1_system_resources():
     res = read('resource_v39_pan_europe')
     obs = read('observed_biogas_and_gas_2023_eu30')
 
-    f = fig(192)
-    a = ax(f, 14, 8, 53, 42)
-    b = ax(f, 82, 8, 44, 42)
-    c = ax(f, 141, 8, 37, 42)
+    f = fig(188)
+    a = ax(f, 13, 8, 54, 41)
+    b = ax(f, 82, 8, 44, 41)
+    c = ax(f, 141, 8, 37, 41)
 
-    d = ax(f, 14, 67, 46, 42)
-    e = ax(f, 75, 67, 47, 42)
-    f_ax = ax(f, 136, 67, 42, 42)
+    d = ax(f, 13, 65, 47, 41)
+    e = ax(f, 75, 65, 47, 41)
+    f_ax = ax(f, 136, 65, 42, 41)
 
-    g = ax(f, 3, 123, 76, 48)
-    h = ax(f, 97, 129, 80, 42)
+    g = ax(f, 1.5, 120, 78, 47)
+    h = ax(f, 96, 126, 82, 41)
 
     # --- a: 46-zone installed capacity (GW) ---
     order_cap = [
@@ -185,8 +185,8 @@ def ed1_system_resources():
     # --- g: Europe-30 2035 Central Sustainable AD Choropleth ---
     r35_all = res[(res.scenario == 'Central') & (res.year == 2035)].set_index('country_code')
     vals_m = {('UK' if k == 'GB' else k): float(v) for k, v in r35_all['sustainable_ad_TWh'].to_dict().items()}
-    sm = countrymap(g, vals_m, cmap=BLUE, vmin=0.0, vmax=max(vals_m.values()), extent='pan_europe')
-    cb_g = f.colorbar(sm, cax=ax(f, 10, 174, 62, 2.5), orientation='horizontal')
+    sm = countrymap(g, vals_m, cmap=BLUE, vmin=0.0, vmax=max(vals_m.values()), extent='pan_europe', aspect=0.78, target_wh=78.0 / 47.0)
+    cb_g = f.colorbar(sm, cax=ax(f, 8, 171, 64, 2.4), orientation='horizontal')
     cb_g.set_label('2035 Central sustainable AD (TWh yr$^{-1}$)', fontsize=7.0)
     cb_g.ax.tick_params(labelsize=7.0)
 
@@ -211,11 +211,11 @@ def ed2_weather_methane():
 
     dc = pbw[pbw.tag == 'Central'].copy()
     f = fig(186)
-    a = ax(f, 16, 10, 62, 152)
-    b = ax(f, 106, 10, 72, 34)
-    c = ax(f, 106, 58, 72, 34)
-    d_ax = ax(f, 106, 106, 72, 32)
-    e = ax(f, 106, 150, 72, 26)
+    a = ax(f, 10, 10, 68, 152)
+    b = ax(f, 104, 10, 72, 34)
+    c = ax(f, 104, 58, 72, 34)
+    d_ax = ax(f, 104, 106, 72, 32)
+    e = ax(f, 104, 150, 72, 26)
 
     mat = dc.pivot(index='weather', columns='year', values='D')
     im = a.imshow(mat, cmap=BLUE, aspect='auto', vmin=0, vmax=max(0.55, float(mat.max().max())))
@@ -224,7 +224,7 @@ def ed2_weather_methane():
     a.set_ylabel('Weather identifier (01–36)')
     a.set_xlabel('Target year')
     a.tick_params(length=0)
-    cb = f.colorbar(im, cax=ax(f, 16, 173, 62, 2.5), orientation='horizontal')
+    cb = f.colorbar(im, cax=ax(f, 10, 173, 68, 2.5), orientation='horizontal')
     cb.set_label('Fossil fuel displaced (MWh/MWh)', fontsize=7.0)
     cb.ax.tick_params(labelsize=7.0)
 
@@ -464,7 +464,7 @@ def ed4_temporal_prices():
     axes = []
     vmax = float(d.curtail_GW.max())
     for i, y in enumerate(YEARS):
-        a = ax(f, 16 + (i % 2) * 86, 9 + (i // 2) * 53, 74, 37)
+        a = ax(f, 11 + (i % 2) * 88, 9 + (i // 2) * 53, 79, 37)
         axes.append(a)
         m = d[d.year == y].pivot(index='month', columns='hour', values='curtail_GW')
         im = a.imshow(m, origin='lower', aspect='auto', cmap=SEQ, vmin=0, vmax=vmax)
@@ -472,11 +472,11 @@ def ed4_temporal_prices():
         a.set_yticks([0, 3, 6, 9, 11], ['Jan', 'Apr', 'Jul', 'Oct', 'Dec'])
         a.set_xlabel('Hour of day')
         a.set_ylabel(str(y))
-    cb = f.colorbar(im, cax=ax(f, 16, 110, 160, 2.5), orientation='horizontal')
+    cb = f.colorbar(im, cax=ax(f, 11, 110, 167, 2.5), orientation='horizontal')
     cb.set_label('Mean 46-zone curtailed wind and solar (GW)', fontsize=7.0)
     cb.ax.tick_params(labelsize=7.0)
 
-    e = ax(f, 16, 134, 96, 38)
+    e = ax(f, 11, 134, 101, 38)
     axes.append(e)
     q_cols = [f'q_{i:03d}' for i in range(201)]
     b_lt1, b_1_30, b_30_g, b_geg, med_p = [], [], [], [], []
@@ -499,7 +499,7 @@ def ed4_temporal_prices():
     e.set_xlabel('46-zone site electricity by price band (%)')
     e.legend(ncol=4, loc='lower left', bbox_to_anchor=(0, 1.03), fontsize=7.0, handlelength=0.8, columnspacing=0.8)
 
-    f_ax = ax(f, 130, 134, 48, 38)
+    f_ax = ax(f, 128, 134, 50, 38)
     axes.append(f_ax)
     f_ax.plot(YEARS, [pdc.loc[y, 'gas_mc_EUR_per_MWh'] for y in YEARS], color=C['power'], marker='s', ms=3.2, label='Gas dispatch cost')
     f_ax.plot(YEARS, med_p, color=C['navy'], marker='o', ms=3.2, label='Site median price')
@@ -517,11 +517,11 @@ def ed5_factorial():
     s = read('shapley_by_weather')
     it = read('mobius_by_weather')
 
-    f = fig(196)
-    a = ax(f, 18, 9, 160, 44)
-    b = ax(f, 24, 73, 154, 44)
-    c = ax(f, 22, 138, 66, 44)
-    d_ax = ax(f, 114, 138, 64, 44)
+    f = fig(194)
+    a = ax(f, 11, 9, 167, 44)
+    b = ax(f, 13, 73, 165, 44)
+    c = ax(f, 11, 137, 78, 44)
+    d_ax = ax(f, 108, 137, 70, 44)
 
     x = m.pivot_table(index='weather', columns=['background_year', 'vre_year', 'price_year'], values='D')
     a.imshow(x, cmap=BLUE, vmin=0, vmax=max(0.55, float(x.max().max())), aspect='auto')
@@ -1117,10 +1117,10 @@ def ed10_costs_pathways():
     ra = read('rollout_annual_2028_2035')
 
     f = fig(154)
-    a = ax(f, 16, 10, 96, 54)
-    b = ax(f, 134, 10, 44, 54)
-    c = ax(f, 44, 84, 58, 54)
-    d_ax = ax(f, 118, 84, 60, 54)
+    a = ax(f, 13, 10, 99, 54)
+    b = ax(f, 132, 10, 46, 54)
+    c = ax(f, 23, 84, 73, 54)
+    d_ax = ax(f, 112, 84, 66, 54)
 
     pc = ps[ps.tag == 'Central'].set_index('year').loc[YEARS]
     # a: Cost components (homogeneous EUR per MWh plant-gate raw biogas!)
@@ -1229,26 +1229,28 @@ def s1_legacy_adequacy():
                 axis.set_minor_formatter(NullFormatter())
 
     s = vsrc('v35_summary.json')
-    f = fig(198)
-    a = ax(f, 3, 6, 80, 48)
-    b = ax(f, 99, 8, 52, 42)
-    c = ax(f, 15, 64, 62, 36)
-    d = ax(f, 98, 64, 78, 36)
-    e = ax(f, 15, 112, 62, 36)
-    f_ax = ax(f, 124, 110, 52, 40)
-    g = ax(f, 22, 165, 66, 25)
-    h = ax(f, 108, 165, 68, 25)
+    f = fig(194)
+    a = ax(f, 1.5, 6, 81, 47)
+    b = ax(f, 99, 8, 54, 41)
+    c = ax(f, 14, 63, 64, 35)
+    d = ax(f, 96, 63, 82, 35)
+    e = ax(f, 14, 110, 64, 35)
+    f_ax = ax(f, 122, 108, 56, 39)
+    g = ax(f, 16, 162, 72, 24)
+    h = ax(f, 106, 162, 72, 24)
 
     cor = vsrc('mechanism_corridors.csv')
     zs = vsrc('zone_shares.csv')
     short = (zs.assign(cc=zs.zone.str[:2]).groupby('cc').share.sum() * 100.0).to_dict()
     short = {('UK' if k == 'GB' else k): v for k, v in short.items()}
     soft = colors.LinearSegmentedColormap.from_list('soft18', ['#FBF4E6', '#F1CFA0', '#E3A06A'])
-    countrymap(a, short, cmap=soft, norm=colors.LogNorm(0.1, 70.0), zero_color='#F3F5F7', extent='legacy15')
+    countrymap(a, short, cmap=soft, norm=colors.LogNorm(0.1, 70.0), zero_color='#F3F5F7', extent='legacy15', frame=False)
     x0, y0 = laea(-8.5, 45.2)
     x1, _ = laea(17.5, 45.2)
     _, y1 = laea(8.0, 57.6)
     a.set_xlim(x0, x1); a.set_ylim(y0, y1)
+    a.set_aspect(((x1 - x0) / (y1 - y0)) * (47.0 / 81.0))
+    a.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fill=False, ec='#CBD5E1', lw=0.45, zorder=4))
     from matplotlib.transforms import Bbox
     from matplotlib.patches import Polygon as _Poly
     win = Bbox([[x0, y0], [x1, y1]])

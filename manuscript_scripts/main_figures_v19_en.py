@@ -76,18 +76,18 @@ def fig1_trajectory():
     pfl = ps[ps.tag == 'Fleet'].set_index('year').loc[YEARS]
     pfw = ps[ps.tag == 'Legacy15_FoodWaste'].set_index('year').loc[YEARS]
 
-    f = fig(190)
+    f = fig(184)
     # Row 1: a (System-boundary & conversion cascade), b (36-weather raincloud + Fleet/FW overlays), c (cascading waterfall)
-    a = ax(f, 2.5, 6.5, 59.5, 47.0)
-    b = ax(f, 72, 7, 58, 46)
-    c = ax(f, 143, 7, 35, 46)
+    a = ax(f, 1.5, 6.0, 60.5, 45.5)
+    b = ax(f, 72, 6.5, 58, 44.5)
+    c = ax(f, 143, 6.5, 35, 44.5)
     # Row 2: d (carrier-resolved fossil stream + coal inset), e (pathway opportunity chasm), f (split-density ridgelines)
-    d_ax = ax(f, 13, 71, 41, 45)
-    e = ax(f, 67, 71, 60, 45)
-    f_ax = ax(f, 139, 71, 39, 45)
+    d_ax = ax(f, 13, 68.5, 41, 43.5)
+    e = ax(f, 67, 68.5, 60, 43.5)
+    f_ax = ax(f, 139, 68.5, 39, 43.5)
     # Row 3: g (methane-tolerance regime cliffs + 2035 inset), h (continental 447 TWh supply vs displacement scissors)
-    g = ax(f, 13, 134, 82, 45)
-    h = ax(f, 109, 134, 69, 45)
+    g = ax(f, 13, 129.5, 82, 43.5)
+    h = ax(f, 109, 129.5, 69, 43.5)
 
     xs_yr = np.array(YEARS, float)
     xf_yr = np.linspace(2028, 2035, 160)
@@ -1000,28 +1000,28 @@ def fig3_spatial_scale():
     s22 = read('scale_2x2_by_weather')
     pbw = read('portfolios_by_weather')
 
-    f = fig(204)
+    f = fig(186)
     # Row 1: a (Full Europe-30 2035 D choropleth), b (30-country 2028 vs 2035 bubble), c (Top-16 response shares)
-    a = ax(f, 2, 12, 64, 54)
-    b = ax(f, 80, 12, 46, 50)
-    c = ax(f, 140, 12, 35, 50)
+    a = ax(f, 1.5, 10.5, 64.5, 48.5)
+    b = ax(f, 79.5, 10.5, 46.5, 45.0)
+    c = ax(f, 140.0, 10.5, 38.0, 45.0)
 
     # Row 2: d (Top-16 domestic share 2028 vs 2035), e (Dual-wing continental scale-saturation funnel, 10-1,000 TWh)
-    d_ax = ax(f, 13, 82, 73, 44)
-    e_left = ax(f, 94.0, 84.5, 34.5, 39.5)
-    e_right = ax(f, 143.5, 84.5, 34.5, 39.5)
+    d_ax = ax(f, 13.0, 74.5, 73.0, 40.5)
+    e_left = ax(f, 94.0, 76.8, 34.5, 36.5)
+    e_right = ax(f, 143.5, 76.8, 34.5, 36.5)
 
     # Row 3: f (National supply weight shift: FoodWaste vs Fleet vs Central AD), g (36-weather 2x2), h (2D Spatial vs Scale phase plane!)
-    g_w = ax(f, 15, 144, 48, 47)
-    g_2x2 = ax(f, 77, 144, 46, 47)
-    h = ax(f, 138, 144, 40, 47)
+    g_w = ax(f, 13.0, 131.5, 50.0, 43.0)
+    g_2x2 = ax(f, 77.0, 131.5, 46.0, 43.0)
+    h = ax(f, 138.0, 131.5, 40.0, 43.0)
 
     # --- a: Full Europe-30 LAEA choropleth of 2035 single-country D ---
     c35 = c30[c30.year == 2035].set_index('country')
     v35 = {('UK' if k == 'GB' else k): float(v) for k, v in c35['D'].to_dict().items()}
     vmax_a = max(0.45, float(np.percentile(list(v35.values()), 96)))
-    sm = countrymap(a, v35, cmap=BLUE, vmin=0.0, vmax=vmax_a, extent='pan_europe')
-    cb = f.colorbar(sm, cax=ax(f, 8, 68, 52, 2.5), orientation='horizontal')
+    sm = countrymap(a, v35, cmap=BLUE, vmin=0.0, vmax=vmax_a, extent='pan_europe', aspect=0.84, target_wh=64.5 / 48.5)
+    cb = f.colorbar(sm, cax=ax(f, 6.0, 61.0, 55.0, 2.3), orientation='horizontal')
     cb.set_label('2035 fossil fuel displaced (MWh/MWh)', fontsize=7.0)
     cb.ax.tick_params(labelsize=7.0)
     # Crisp non-overlapping callouts across Europe-30
@@ -1308,8 +1308,8 @@ def fig3_spatial_scale():
 
     for axis_obj, ltr in zip([a, b, d_ax, g_w, g_2x2, h], 'abdfgh'):
         label(f, axis_obj, ltr)
-    label(f, e_left, 'e', x_abs=93.5, y_abs=80.4)
-    label(f, c, 'c', x_abs=130.5, y_abs=5.0)
+    label(f, e_left, 'e', x_abs=93.5, y_abs=72.8)
+    label(f, c, 'c', x_abs=132.0, y_abs=4.2)
     export(f, 'fig3_spatial_scale')
 
 
@@ -1325,19 +1325,19 @@ def fig4_boundaries():
     dc = pbw[pbw.tag == 'Central'].copy()
     pc = ps[ps.tag == 'Central'].set_index('year').loc[YEARS]
 
-    f = fig(198)
-    a = ax(f, 14.0, 6.5, 43.0, 31.0)
-    c = ax(f, 14.0, 50.5, 43.0, 29.5)
-    b_w, b_h = 56.8, 38.8
-    b_maps = [ax(f, 62.0 + 59.2 * (k % 2), 6.5 + 41.0 * (k // 2), b_w, b_h) for k in range(4)]
+    f = fig(185)
+    a = ax(f, 13.5, 6.0, 43.5, 29.0)
+    c = ax(f, 13.5, 47.0, 43.5, 27.5)
+    b_w, b_h = 56.8, 36.2
+    b_maps = [ax(f, 62.0 + 59.2 * (k % 2), 6.0 + 38.2 * (k // 2), b_w, b_h) for k in range(4)]
 
-    d_ax = ax(f, 14, 103, 41, 34)
-    e = ax(f, 77, 103, 36, 34)
-    f_ax = ax(f, 127, 103, 51, 34)
+    d_ax = ax(f, 13.5, 95.5, 41.5, 31.5)
+    e = ax(f, 77, 95.5, 36, 31.5)
+    f_ax = ax(f, 127, 95.5, 51, 31.5)
 
-    g_yr = ax(f, 14, 153, 51, 34)
-    g_tot = ax(f, 77, 153, 27, 34)
-    h = ax(f, 125, 153, 53, 34)
+    g_yr = ax(f, 13.5, 142.0, 51.5, 31.5)
+    g_tot = ax(f, 77, 142.0, 27, 31.5)
+    h = ax(f, 125, 142.0, 53, 31.5)
 
     # --- a: Continental h0 vs h* thresholds (Europe-30 Central AD) ---
     a.axhspan(0, 100, color=C['teal'], alpha=0.08, lw=0)
@@ -1372,7 +1372,7 @@ def fig4_boundaries():
     c.text(29.0, 2.45, '25%, 2.5%', fontsize=7.0, va='center', ha='left')
     c.set_xlabel('Effective heat use (%)')
     c.set_ylabel('Methane intensity (%)')
-    cb_c = f.colorbar(im_c, cax=ax(f, 14.0, 89.8, 43.0, 2.0), orientation='horizontal')
+    cb_c = f.colorbar(im_c, cax=ax(f, 13.5, 83.8, 43.5, 2.0), orientation='horizontal')
     cb_c.set_ticks([-0.04, 0.0, 0.08, 0.16])
     cb_c.set_label('2035 net abatement (t/MWh)', fontsize=7.0)
     cb_c.ax.tick_params(labelsize=7.0)
@@ -1392,7 +1392,7 @@ def fig4_boundaries():
             k_c = 'UK' if cnt == 'GB' else cnt
             bin_v = 1 + (hv > 50.0) + (hv > 100.0) + (hv > 135.0) + (hv > 160.0)
             cls[k_c] = float(bin_v)
-        countrymap(ax_m, cls, cmap=cm_b, norm=nm_b, extent='pan_europe', aspect=0.78, target_wh=b_w / b_h)
+        countrymap(ax_m, cls, cmap=cm_b, norm=nm_b, extent='pan_europe', aspect=0.75, target_wh=b_w / b_h)
         (x0, x1), (y0, y1) = ax_m.get_xlim(), ax_m.get_ylim()
         ax_m.text(x0 + 0.018 * (x1 - x0), y1 - 0.025 * (y1 - y0), f'{y} · {n_feas}/30 ≤ 100%',
                   fontsize=7.0, weight='bold', va='top', ha='left', zorder=6,
@@ -1410,7 +1410,7 @@ def fig4_boundaries():
                                   bbox=dict(facecolor='white', edgecolor='none', alpha=0.88, pad=0.35),
                                   arrowprops=dict(arrowstyle='-', lw=0.55, color=INK), zorder=6)
 
-    lg_b = ax(f, 62.0, 86.8, 116.0, 6.5)
+    lg_b = ax(f, 62.0, 81.2, 116.0, 6.2)
     lg_b.axis('off')
     lg_b.legend(
         handles=[Patch(facecolor=col, edgecolor='#64748B', lw=0.35, label=lab_h) for lab_h, col in hb],

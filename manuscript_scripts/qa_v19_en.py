@@ -309,6 +309,12 @@ if IS_FULL_MANUSCRIPT:
         im = Image.open(p.with_suffix('.tiff'))
         dpi = tuple(float(x) for x in im.info.get('dpi', (0, 0)))
         check('TIFF600:' + name, min(dpi) >= 599, dpi)
+        im_png = np.asarray(Image.open(p.with_suffix('.png')).convert('RGB'))
+        ink_cols = np.where((im_png < 252).any(axis=2).any(axis=0))[0]
+        ink_l_mm = float(ink_cols[0]) / im_png.shape[1] * 180.0
+        ink_r_mm = float(ink_cols[-1] + 1) / im_png.shape[1] * 180.0
+        check('fullwidth_ink:' + name, ink_l_mm <= 1.2 and ink_r_mm >= 178.8,
+              {'left_mm': round(ink_l_mm, 3), 'right_mm': round(ink_r_mm, 3)})
         exports.append({'figure': name, 'width_mm': round(width, 2), 'tiff_dpi': dpi, 'pdf_sha256': sha(p)})
 
     if (V / 'main_v19_en.pdf').exists():

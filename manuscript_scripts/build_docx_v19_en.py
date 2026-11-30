@@ -313,7 +313,7 @@ def add_tex_table(doc: Document, caption_prefix: str, caption_body: str, tex_tab
     sp.paragraph_format.space_after = Pt(4)
 
 
-def add_figure_block(doc: Document, png_name: str, prefix: str, cap_body: str, cite_num: dict, width_mm=174):
+def add_figure_block(doc: Document, png_name: str, prefix: str, cap_body: str, cite_num: dict, width_mm=176):
     fp = doc.add_paragraph()
     fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
     fp.paragraph_format.space_before = Pt(6)
@@ -400,7 +400,7 @@ def render_supplement(doc: Document, supp_tex: str, cite_num: dict):
     for idx_m, m in enumerate(ed_matches):
         pdf_n, cap_b, lab = m.groups()
         num = REF_MAP[lab]
-        add_figure_block(doc, pdf_n.replace('.pdf', '.png'), f'Extended Data Fig. {num} | ', cap_b.strip(), cite_num, width_mm=172)
+        add_figure_block(doc, pdf_n.replace('.pdf', '.png'), f'Extended Data Fig. {num} | ', cap_b.strip(), cite_num, width_mm=176)
         if idx_m < len(ed_matches) - 1:
             doc.add_page_break()
 
@@ -451,7 +451,7 @@ def render_supplement(doc: Document, supp_tex: str, cite_num: dict):
         elif blk.startswith('@@SFIG::'):
             f_id = int(blk[8:-2])
             png_n, s_fnum, cap_f = sfig_tokens[f_id]
-            add_figure_block(doc, png_n, f'Supplementary Fig. {s_fnum} | ', cap_f, cite_num, width_mm=170)
+            add_figure_block(doc, png_n, f'Supplementary Fig. {s_fnum} | ', cap_f, cite_num, width_mm=176)
         elif blk.startswith('@@EQ_U::'):
             body_eq = blk[8:-2]
             p = doc.add_paragraph()
