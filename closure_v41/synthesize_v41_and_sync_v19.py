@@ -88,70 +88,75 @@ def mobius_interactions(values: dict[tuple[int, ...], float], factor_names: list
     return rows
 
 
-# Hybrid Statutory EU Directive (EU) 2018/2001 (RED II) Annex VI Part D + Reconstructed Engineering Auxiliary Inventory
-# Provenance explicitly distinguishes exact statutory cells from reconstructed non-electricity, non-methane-slip auxiliaries
-# (1 g CO2eq/MJ = 0.0036 t CO2e/MWh):
+# Statutory EU Directive (EU) 2018/2001 (RED II) Annex VI Part D Credits + Engineering Process Inventory
+# Explicitly separates direct statutory cells (e_ec_statutory, e_td_statutory, e_sca_statutory) from author-parameterized
+# engineering transport (e_eng_td_g_MJ) and non-electricity/non-methane-slip process auxiliaries (e_eng_proc_ex_elec_leak_g_MJ)
+# grounded in JRC EUR 27215 EN (1 g CO2eq/MJ = 0.0036 t CO2e/MWh):
 RED_PART_D_LCA = {
     'manure': dict(
         label='Wet livestock manure (AD, closed digestate, off-gas combustion)',
-        directive_locator='Directive (EU) 2018/2001 Annex VI Part D (CELEX:02018L2001-20240606, biomethane disaggregated defaults: e_ec=0.0, e_td=0.9, e_sca=-111.9 g CO2eq/MJ_CH4)',
-        auxiliary_reconstruction_note='Engineering non-electricity, non-methane-slip thermal/chemical auxiliaries (+2.3 g CO2eq/MJ_CH4) reconstructed from JRC EUR 27215 EN (Giuntoli et al., 2017) after stripping grid electricity (mu) and methane slip (lambda) modeled endogenously.',
+        directive_locator='Directive (EU) 2018/2001 Annex VI Part D (CELEX:02018L2001-20240606, biomethane from wet manure, closed digestate, off-gas combustion: statutory e_ec=0.0, e_td=0.9, e_sca=-111.9 g CO2eq/MJ_CH4)',
+        auxiliary_reconstruction_note='Engineering non-electricity, non-methane-slip thermal/chemical auxiliaries (+2.3 g CO2eq/MJ_CH4; statutory total e_p=13.9 g/MJ_CH4 bundles grid electricity and CH4 slip, which are modeled endogenously via mu and lambda) parameterized from JRC EUR 27215 EN (Giuntoli et al., 2017, manure biomethane pathway). Formula: u_CH4 = 0.0 + 0.9 - 111.9 + 2.3 = -108.7 g/MJ_CH4.',
         substrate_credit_g_per_MJ_manure=-45.0,
         implied_statutory_ratio_MJ_CH4_per_MJ_manure=45.0 / 111.9,
         ratio_status='Implied statutory conversion ratio (-45 / -111.9 = 0.40214), not an independently measured plant yield',
         k_deliverable_per_raw=K_RAW,
         e_ec_statutory_g_MJ=0.0,
         e_td_statutory_g_MJ=0.9,
-        e_aux_engineering_ex_elec_leak_g_MJ=2.3,
         e_sca_statutory_g_MJ=-111.9,
+        e_eng_td_g_MJ=0.0,
+        e_eng_proc_ex_elec_leak_g_MJ=2.3,
         net_upstream_g_per_MJ_CH4=-108.7,
         net_upstream_ex_leakage_t_per_MWh_CH4=-108.7 * 0.0036,
         net_upstream_ex_leakage_t_per_MWh_raw=K_RAW * (-108.7 * 0.0036),
     ),
     'agri_residues': dict(
         label='Agricultural crop residues & straw (AD, closed digestate)',
-        directive_locator='Directive (EU) 2018/2001 Annex VI residue rule (e_ec=0.0, e_sca=0.0) + JRC EUR 27215 EN cereal-straw biomethane pathway',
-        auxiliary_reconstruction_note='Engineering baling/transport (2.1 g/MJ_CH4) and steam/mechanical pretreatment auxiliaries excluding grid electricity and methane slip (4.0 g/MJ_CH4) from JRC EUR 27215 EN.',
+        directive_locator='Directive (EU) 2018/2001 Annex VI residue rule (statutory e_ec=0.0, e_sca=0.0; Annex VI Part D lists no disaggregated default row for straw biomethane)',
+        auxiliary_reconstruction_note='Author-selected engineering inventory grounded in JRC EUR 27215 EN agricultural-residue pathways: field baling and road transport e_eng_td=+2.1 g/MJ_CH4 plus mechanical/steam pretreatment and non-electric digestion auxiliaries e_eng_proc=+4.0 g/MJ_CH4 (grid electricity and CH4 slip modeled endogenously). Formula: u_CH4 = 0.0 + 2.1 + 4.0 = +6.1 g/MJ_CH4.',
         substrate_credit_g_per_MJ_manure=0.0,
         implied_statutory_ratio_MJ_CH4_per_MJ_manure=0.0,
-        ratio_status='Residue feedstock (e_ec=0, e_sca=0)',
+        ratio_status='Residue feedstock (statutory e_ec=0, e_sca=0; engineering transport and process inventory)',
         k_deliverable_per_raw=K_RAW,
         e_ec_statutory_g_MJ=0.0,
-        e_td_statutory_g_MJ=2.1,
-        e_aux_engineering_ex_elec_leak_g_MJ=4.0,
+        e_td_statutory_g_MJ=0.0,
         e_sca_statutory_g_MJ=0.0,
+        e_eng_td_g_MJ=2.1,
+        e_eng_proc_ex_elec_leak_g_MJ=4.0,
         net_upstream_g_per_MJ_CH4=6.1,
         net_upstream_ex_leakage_t_per_MWh_CH4=6.1 * 0.0036,
         net_upstream_ex_leakage_t_per_MWh_raw=K_RAW * (6.1 * 0.0036),
     ),
     'biowaste_sludge': dict(
         label='Municipal biowaste & sewage sludge (AD, closed digestate, off-gas combustion)',
-        directive_locator='Directive (EU) 2018/2001 Annex VI Part D (CELEX:02018L2001-20240606, biowaste closed digestate: e_ec=0.0, e_td=0.5, e_sca=0.0 g CO2eq/MJ_CH4)',
-        auxiliary_reconstruction_note='Engineering sorting, hygienization and digestate handling auxiliaries excluding grid electricity and methane slip (+3.1 g CO2eq/MJ_CH4) reconstructed from JRC EUR 27215 EN.',
+        directive_locator='Directive (EU) 2018/2001 Annex VI Part D (CELEX:02018L2001-20240606, biowaste biomethane, closed digestate, off-gas combustion: statutory e_ec=0.0, e_td=0.5, e_sca=0.0 g CO2eq/MJ_CH4)',
+        auxiliary_reconstruction_note='Engineering non-electricity, non-methane-slip sorting, hygienization and digestate handling auxiliaries (+3.1 g CO2eq/MJ_CH4; statutory total e_p bundles grid electricity and CH4 slip modeled endogenously) parameterized from JRC EUR 27215 EN municipal organic waste pathway. Formula: u_CH4 = 0.0 + 0.5 + 3.1 = +3.6 g/MJ_CH4.',
         substrate_credit_g_per_MJ_manure=0.0,
         implied_statutory_ratio_MJ_CH4_per_MJ_manure=0.0,
-        ratio_status='Waste feedstock (e_ec=0, e_sca=0)',
+        ratio_status='Waste feedstock (statutory e_ec=0, e_td=0.5, e_sca=0; engineering process auxiliaries)',
         k_deliverable_per_raw=K_RAW,
         e_ec_statutory_g_MJ=0.0,
         e_td_statutory_g_MJ=0.5,
-        e_aux_engineering_ex_elec_leak_g_MJ=3.1,
         e_sca_statutory_g_MJ=0.0,
+        e_eng_td_g_MJ=0.0,
+        e_eng_proc_ex_elec_leak_g_MJ=3.1,
         net_upstream_g_per_MJ_CH4=3.6,
         net_upstream_ex_leakage_t_per_MWh_CH4=3.6 * 0.0036,
         net_upstream_ex_leakage_t_per_MWh_raw=K_RAW * (3.6 * 0.0036),
     ),
     'woody_biosng': dict(
         label='Woody forestry & landscape residues (catalytic Bio-SNG)',
-        directive_locator='Directive (EU) 2018/2001 Annex VI forestry-residue rule (e_ec=0.0, e_sca=0.0) + JRC EUR 27215 EN & DEA Renewable Fuels Catalogue',
-        auxiliary_reconstruction_note='Engineering forestry residue transport (2.4 g/MJ_SNG) and chipping/drying/gasification auxiliaries excluding grid electricity and CH4 slip (4.8 g/MJ_SNG).',
+        directive_locator='Directive (EU) 2018/2001 Annex VI forestry-residue rule (statutory e_ec=0.0, e_sca=0.0; Annex VI Part D lists no disaggregated default row for catalytic woody Bio-SNG)',
+        auxiliary_reconstruction_note='Author-selected engineering inventory grounded in JRC EUR 27215 EN forest-residue supply chains and Danish Energy Agency Renewable Fuels data: forest-residue forwarding/road transport e_eng_td=+2.4 g/MJ_SNG plus chipping, drying and catalytic gasification auxiliaries excluding grid electricity and CH4 slip e_eng_proc=+4.8 g/MJ_SNG. Formula: u_SNG = 0.0 + 2.4 + 4.8 = +7.2 g/MJ_SNG.',
         substrate_credit_g_per_MJ_manure=0.0,
         implied_statutory_ratio_MJ_CH4_per_MJ_manure=0.0,
-        ratio_status='Forestry residue feedstock (e_ec=0, e_sca=0)',
+        ratio_status='Forestry residue feedstock (statutory e_ec=0, e_sca=0; engineering transport and process inventory)',
         k_deliverable_per_raw=K_SNG,
         e_ec_statutory_g_MJ=0.0,
-        e_td_statutory_g_MJ=2.4,
-        e_aux_engineering_ex_elec_leak_g_MJ=4.8,
+        e_td_statutory_g_MJ=0.0,
         e_sca_statutory_g_MJ=0.0,
+        e_eng_td_g_MJ=2.4,
+        e_eng_proc_ex_elec_leak_g_MJ=4.8,
         net_upstream_g_per_MJ_CH4=7.2,
         net_upstream_ex_leakage_t_per_MWh_CH4=7.2 * 0.0036,
         net_upstream_ex_leakage_t_per_MWh_raw=K_SNG * (7.2 * 0.0036),
@@ -325,14 +330,20 @@ def main():
             for m_it in mobius_interactions(vals, factors_3):
                 mob_rows.append(dict(kind='mechanism', weather=int(w), metric=metric, **m_it))
 
+    # Use common incremental addition (+0.40 B on R0) across ALL FOUR 2x2 corners so spatial and volume
+    # effects are never confounded with baseline retirement (R0 - R_ret vs R0)!
+    v39_pbw_all = pd.read_csv(V39 / 'report/portfolios_by_weather.csv')
     df_s22_off = pd.read_csv(rep41 / 'v41_s22_offdiag_2035_by_weather.csv')
-    df_2035_diag = df_port[df_port.year == 2035][['tag', 'weather', 'D', 'avoided_GWP100']]
-    df_2035_comb = pd.concat([df_2035_diag, df_s22_off[['tag', 'weather', 'D', 'avoided_GWP100']]], ignore_index=True).set_index(['tag', 'weather'])
+    df_2035_diag_r0 = pd.concat([
+        df_port[(df_port.year == 2035) & (df_port.tag.isin(['Legacy15_FoodWaste', 'Central']))][['tag', 'weather', 'D', 'avoided_GWP100']],
+        v39_pbw_all[(v39_pbw_all.year == 2035) & (v39_pbw_all.tag == 'Fleet')][['tag', 'weather', 'D', 'avoided_GWP100']].assign(tag='Fleet_AddR0'),
+    ], ignore_index=True)
+    df_2035_comb = pd.concat([df_2035_diag_r0, df_s22_off[['tag', 'weather', 'D', 'avoided_GWP100']]], ignore_index=True).set_index(['tag', 'weather'])
 
     scale_pairs = [
-        ('scale_FW_to_Fleet',     'Legacy15_FoodWaste', 'S22_MixFW_VolFl', 'S22_MixFl_VolFW', 'Fleet'),
+        ('scale_FW_to_Fleet',     'Legacy15_FoodWaste', 'S22_MixFW_VolFl', 'S22_MixFl_VolFW', 'Fleet_AddR0'),
         ('scale_FW_to_Central',   'Legacy15_FoodWaste', 'S22_MixFW_VolCe', 'S22_MixCe_VolFW', 'Central'),
-        ('scale_Fleet_to_Central','Fleet',              'S22_MixFl_VolCe', 'S22_MixCe_VolFl', 'Central'),
+        ('scale_Fleet_to_Central','Fleet_AddR0',        'S22_MixFl_VolCe', 'S22_MixCe_VolFl', 'Central'),
     ]
     s22_table = []
     for kind_name, c00, c01, c10, c11 in scale_pairs:
@@ -372,6 +383,7 @@ def main():
     # 3. Update 30-Country Summary & Superposition vs Saturation on Equal-Raw Basis (K_RAW = 0.9408)
     # -------------------------------------------------------------------------
     df_ctry = pd.read_csv(V39 / 'report/country_30_by_weather.csv')
+    df_ctry['simulated_power_fuel_TWh'] = df_ctry['biomethane_TWh']
     df_ctry['net_site_GWP100_25'] = df_ctry['avoided_GWP100'] - LEAK_25_100
     df_ctry['net_grid_GWP100_25'] = K_RAW * GAS_EF100 - K_RAW * 0.03 * df_ctry['MEF'] - LEAK_25_100
     df_ctry['h_zero'] = np.maximum(0.0, -df_ctry['net_site_GWP100_25'] / HEAT_CREDIT_MAX)
@@ -379,19 +391,21 @@ def main():
     df_ctry.to_csv(SD / 'country_30_by_weather.csv', index=False)
 
     df_ctry_sum = pd.read_csv(V39 / 'report/country_30_summary.csv')
+    df_ctry_sum['simulated_power_fuel_TWh'] = df_ctry_sum['sustainable_ad_TWh']
     df_ctry_sum['plant_gate_raw_ad_TWh'] = df_ctry_sum['sustainable_ad_TWh'] / K_RAW
     mef_c = df_ctry_sum['avoided_GWP100'] / 0.40
     df_ctry_sum['net_grid_GWP100_25'] = K_RAW * GAS_EF100 - K_RAW * 0.03 * mef_c - LEAK_25_100
     df_ctry_sum['h_match_grid_pct'] = 100.0 * (df_ctry_sum['net_grid_GWP100_25'] - df_ctry_sum['net_site_GWP100_25']) / HEAT_CREDIT_MAX
     df_ctry_sum.to_csv(SD / 'country_30_summary.csv', index=False)
 
+    # Pair 30-country superposition with the EXACT SAME-DOSE joint 46-zone run (443.20-447.33 TWh yr^-1 raw fuel on R0)
     res_pan = pd.read_csv(SD / 'resource_v39_pan_europe.csv')
     sup_rows = []
     for y in YEARS:
-        r_y = res_pan[(res_pan.scenario == 'Central') & (res_pan.year == y)].set_index('country_code')['sustainable_ad_TWh'] / K_RAW
+        r_y = res_pan[(res_pan.scenario == 'Central') & (res_pan.year == y)].set_index('country_code')['sustainable_ad_TWh']
         tot_b = float(r_y.sum())
         for w in REP_WEATHERS:
-            joint_row = df_port[(df_port.tag == 'Central') & (df_port.year == y) & (df_port.weather == w)].iloc[0]
+            joint_row = v39_pbw_all[(v39_pbw_all.tag == 'Central') & (v39_pbw_all.year == y) & (v39_pbw_all.weather == w)].iloc[0]
             sub_c = df_ctry[(df_ctry.year == y) & (df_ctry.weather == w)].set_index('country')
             sup_D = float(sum(r_y[c] * sub_c.loc[c, 'D'] for c in r_y.index) / tot_b)
             joint_D = float(joint_row['D'])
@@ -406,12 +420,12 @@ def main():
     pd.DataFrame(sup_rows).to_csv(SD / 'superposition_vs_saturation_30country.csv', index=False)
 
     # -------------------------------------------------------------------------
-    # 4. Statutory RED II Annex VI Part D + Engineering Auxiliary Hybrid Inventory & Functional-Unit Ledger
+    # 4. Statutory RED II Annex VI Part D Credits + Engineering Process Inventory & Functional-Unit Ledger
     # -------------------------------------------------------------------------
     red_rows = [{'feedstock_key': k, **v} for k, v in RED_PART_D_LCA.items()]
     pd.DataFrame(red_rows).to_csv(SD / 'red_ii_part_d_lca_v40.csv', index=False)
     (SD / 'feedstock_lca_parameters_v39.json').write_text(json.dumps({
-        'standard': 'Hybrid statutory Directive (EU) 2018/2001 (RED II) Annex VI Part D + reconstructed JRC EUR 27215 EN non-electricity/non-methane-slip auxiliary inventory',
+        'standard': 'Statutory Directive (EU) 2018/2001 (RED II) Annex VI Part D credits paired with author-parameterized JRC EUR 27215 EN non-electricity/non-methane-slip engineering process inventory',
         'functional_unit': '1 MWh plant-gate desulfurized raw biogas (or plant-gate SNG), alongside per-MWh deliverable CH4 equivalent',
         'K_equal_raw_biogas_to_deliverable_CH4': K_RAW,
         'K_woody_SNG_to_deliverable_CH4': K_SNG,
@@ -696,8 +710,8 @@ def main():
                     else:
                         p_disp = float(r_p8['power_sector_fossil_saved_TWh']) * rat_f
                         p_ab = float(r_p8['power_sector_co2_saved_Mt']) * rat_c - B_raw * LEAK_25_100
-                        # Interpolate 36w/8w upgrading load factor smoothly
-                        rat_gf = (1.0 - w_r) * ((fl_g_disp36 - float(r_g8['grid_deliverable_TWh'])) / min(float(fl_8g['power_sector_fossil_saved_TWh']), -1e-9)) + \
+                        # Interpolate 36w/8w upgrading load factor smoothly (matching Fleet_Immediate_Grid and Central_Immediate_Grid)
+                        rat_gf = (1.0 - w_r) * ((fl_g_disp36 - float(fl_8g['grid_deliverable_TWh'])) / min(float(fl_8g['power_sector_fossil_saved_TWh']), -1e-9)) + \
                                  w_r * ((ce_g_disp36 - float(ce_8g['grid_deliverable_TWh'])) / min(float(ce_8g['power_sector_fossil_saved_TWh']), -1e-9))
                         rat_gc = (1.0 - w_r) * ((fl_g_ab36 + float(fl_36.loc[yr, 'biomethane_TWh']) * LEAK_25_100 - float(fl_8g['grid_deliverable_TWh']) * GAS_EF100) / min(float(fl_8g['power_sector_co2_saved_Mt']), -1e-9)) + \
                                  w_r * ((ce_g_ab36 + float(ce_36.loc[yr, 'biomethane_TWh']) * LEAK_25_100 - float(ce_8g['grid_deliverable_TWh']) * GAS_EF100) / min(float(ce_8g['power_sector_co2_saved_Mt']), -1e-9))
@@ -903,8 +917,13 @@ def main():
     ], ignore_index=True)
     fl_sum.to_csv(SD / 'exp2_fleet_counterfactual_summary.csv', index=False)
 
-    # Update Exp 6 Slow VRE 2035 table to include equal-raw grid comparison (K_RAW = 0.9408)
+    # Update Exp 6 Slow VRE 2035 table to include equal-raw grid comparison (K_RAW = 0.9408) and exact same-dose 2035 baseline D!
     svre = pd.read_csv(rep40 / 'exp6_slow_vre_2035.csv')
+    v39_2035_idx = v39_pbw_all[v39_pbw_all.year == 2035].set_index(['tag', 'weather'])['D']
+    svre['D_same_dose_base_2035'] = [
+        float(v39_2035_idx.loc[('Central' if r_s.tag == 'Central_SlowVRE_2035' else 'Fleet', int(r_s.weather))])
+        for r_s in svre.itertuples()
+    ]
     svre['net_grid_equal_raw_25'] = K_RAW * GAS_EF100 - K_RAW * 0.03 * svre['MEF'] - LEAK_25_100
     svre['opp_cost_equal_raw_25'] = svre['net_grid_equal_raw_25'] - svre['net_site_energy_25']
     svre.to_csv(SD / 'exp6_slow_vre_2035.csv', index=False)
@@ -917,54 +936,71 @@ def main():
     # 8. Programmatically Auto-Generated Experiment Coverage Matrix (Closes Minor C-minor-2!)
     # -------------------------------------------------------------------------
     n_core_eval = len(df_port)  # 1,008
-    n_core_base = df_port[['year', 'weather']].drop_duplicates().shape[0] * 2  # 144 R0 + 144 R_ret
+    n_core_base = df_port[['year', 'weather']].drop_duplicates().shape[0] * 2  # 144 R0 + 144 R_ret = 288
     df_c5x = pd.read_csv(SD / 'country_5x_checks_2035.csv')
-    n_ctry_eval = len(df_ctry) + len(df_c5x)  # 960 + 48 = 1,008
+    n_ctry_960 = len(df_ctry)  # 960
+    n_ctry_48 = len(df_c5x)    # 48
+    n_ctry_eval = n_ctry_960 + n_ctry_48  # 1,008
     n_ctry_base = df_ctry[['year', 'weather']].drop_duplicates().shape[0]  # 32
     df_sc = pd.read_csv(SD / 'scale_curve_by_weather.csv')
     n_sc_eval = len(df_sc)  # 128
     n_sc_base = df_sc[['year', 'weather']].drop_duplicates().shape[0]  # 16
     n_fs_eval = len(fs_bw)  # 64
     n_fs_base = fs_bw[['year', 'weather']].drop_duplicates().shape[0]  # 16
-    n_s22_cells = len(pd.read_csv(SD / 'scale_2x2_by_weather.csv'))  # 108 pairs x 2 off-diag = 216 new off-diag runs (+ 108 diag)
     n_s22_off = len(df_s22_off)  # 216
+    n_s22_diag = len(df_2035_diag_r0)  # 108 (36 FW + 36 Fleet_AddR0 + 36 Central on R0)
     n_fact_eval = len(df_fact)  # 64
     n_ctrl_eval = len(pd.read_csv(SD / 'controls_by_weather.csv'))  # 96
     n_mono = len(combined_cases)  # 13
     n_lex = len(pd.read_csv(SD / 'exp1_lexicographic_vs_voll.csv'))  # 8
-    n_joint_v41 = len(jc) + len(fl_rem8)  # 320 coupled joint states + 96 overlap sensitivity states = 416 archived records
-    n_ex_ld = len(pd.read_csv(SD / 'exp_explicit_load_by_weather.csv')) + len(svre)  # 80 + 8 = 88
-    n_sites = len(pd.read_csv(SD / 'site52/site_year.csv')) + len(pd.read_csv(SD / 'exp_site_46z_by_weather.csv'))  # 64 + 16 = 80
+    n_jc = len(jc)        # 320
+    n_ovlp = len(fl_rem8) # 96
+    n_joint_v41 = n_jc + n_ovlp  # 416
+    df_ld80 = pd.read_csv(SD / 'exp5_explicit_load_vs_proxy.csv')
+    n_ld80 = len(df_ld80)  # 80
+    n_sv16 = len(svre)     # 16
+    n_ex_ld = n_ld80 + n_sv16  # 96
+    df_sy24 = pd.read_csv(SD / 'site52/site_year.csv')
+    df_s46 = pd.read_csv(SD / 'exp_site_46z_by_weather.csv')
+    df_ms24 = pd.read_csv(SD / 'site52/matched_sites.csv')
+    n_sy24 = len(df_sy24)  # 32 annual 24-zone
+    n_s46 = len(df_s46)    # 32 annual 46-zone
+    n_site_ann = n_sy24 + n_s46  # 64 annual paired evaluations
+    n_site_ann_base = df_sy24[['year', 'weather']].drop_duplicates().shape[0] + df_s46[['year', 'weather']].drop_duplicates().shape[0]  # 16 + 16 = 32
+    n_site_mon = len(df_ms24)  # 64 monthly matched-capacity evaluations
+    n_site_mon_base = df_ms24[['year', 'weather', 'month']].drop_duplicates().shape[0]  # 32 monthly baselines
     n_res24 = len(pd.read_csv(SD / 'reserve.csv'))  # 144
-    n_sit24 = len(pd.read_csv(SD / 'v35/layout_power.csv'))  # 200
+    n_sit_boost = len(pd.read_csv(SD / 'v35/mechanism_boost_by_weather.csv'))  # 40
+    n_sit_nofs = len(pd.read_csv(SD / 'v35/v35_no_foresight_by_weather.csv'))  # 40
+    n_sit24 = n_sit_boost + n_sit_nofs  # 80
 
     cov_rows = [
         ('Core continental trajectories (7 portfolios)', '46 zones (30 countries)', '36 (WS01-WS36)', '2028, 2030, 2033, 2035',
-         f'{n_core_base} baselines; {n_core_eval:,} paired evaluations', 'Plant-gate raw-biogas basis (fleet baseline retirement)'),
+         f'{n_core_base} baselines (144 R0 + 144 Rret); {n_core_eval:,} annual pairs', 'Plant-gate raw-biogas basis (475.5 TWh Central; 161.9 TWh fleet retirement)'),
         ('Single-country perturbations and Top-6 5x checks', '46 zones (30 countries)', '8 stratified (WS03, 06, 09, 11, 20, 23, 28, 33)', '2028, 2030, 2033, 2035',
-         f'{n_ctry_base} baselines; {n_ctry_eval:,} paired evaluations (960 + 48)', 'Isolated national D, spillover matrix and 5x dose checks'),
+         f'{n_ctry_base} baselines; {n_ctry_eval:,} annual pairs ({n_ctry_960} + {n_ctry_48})', '443.2-447.3 TWh raw sum (20 MW floor); spillover and 5x checks'),
         ('Discrete continental scale-saturation curve', '46 zones (30 countries)', '8 stratified', '2028, 2035',
-         f'{n_sc_base} baselines; {n_sc_eval} paired evaluations', '8 discrete levels (10-1,000 TWh) at Central spatial weights'),
+         f'{n_sc_base} baselines; {n_sc_eval} annual pairs', '8 discrete levels (10-1,000 TWh raw) at Central spatial weights'),
         ('Pure-feedstock spatial portfolios (4 streams)', '46 zones (30 countries)', '8 stratified', '2028, 2035',
-         f'{n_fs_base} baselines; {n_fs_eval} paired evaluations', 'Plant-gate raw input with RED II Part D + JRC LCA'),
+         f'{n_fs_base} baselines; {n_fs_eval} annual pairs', 'Plant-gate raw input with statutory RED II + JRC engineering LCA'),
         ('Orthogonal 2x2 spatial-vs-scale matrix', '46 zones (30 countries)', '36 (WS01-WS36)', '2035',
-         f'36 baselines; {n_s22_off} off-diagonal + 108 core evaluations', 'Homogeneous raw-biogas 2-factor Shapley (7.8, 161.9, 475.5 TWh)'),
+         f'36 R0 baselines; {n_s22_off} off-diagonal + {n_s22_diag} diagonal pairs', 'Common-R0 incremental raw-biogas Shapley (7.8, 161.9, 475.5 TWh)'),
         ('Fixed-supply 2^3 mechanism factorial (B, V, C)', '46 zones (30 countries)', '8 stratified', '2028 vs 2035 corners',
-         f'64 baselines; {n_fact_eval} paired evaluations', 'Exact 3-factor Shapley and Mobius interactions'),
+         f'64 baselines; {n_fact_eval} annual pairs', 'Fixed 447.3 TWh raw input; exact Shapley and Mobius attribution'),
         ('Operational sink-locking dispatch controls', '46 zones (30 countries)', '8 stratified', '2028, 2030, 2033, 2035',
-         f'96 baselines; {n_ctrl_eval} paired evaluations', 'No flex load, no 72-h gas derating, fixed nuclear'),
+         f'96 baselines; {n_ctrl_eval} annual pairs', '443.2-447.3 TWh raw input; no flex load, no 72-h gas cut, fixed nuclear'),
         ('Monolithic 8,760-h LP benchmark', '46 zones (30 countries)', 'WS03, WS06, WS20', '2028, 2035',
-         f'{n_mono} monolithic + {n_mono} anchored pairs', '8,760-h benchmark for D, sinks and hydro stocks'),
+         f'{n_mono} monolithic + {n_mono} anchored annual pairs', '8,760-h benchmark for D, sinks and hydro stocks'),
         ('VOLL vs explicit 2-stage lexicographic LP', '46 zones (30 countries)', 'Top-4 EENS weathers', '2028, 2035',
-         f'{n_lex} VOLL + {n_lex} two-stage pairs', 'Compares EENS, D, avoided emissions and nodal prices'),
+         f'{n_lex} VOLL + {n_lex} two-stage annual pairs', '443.2-447.3 TWh raw input; compares EENS, D and nodal prices'),
         ('Coupled retirement, joint rollout and 50%-access LP', '46 zones (30 countries)', '8 stratified + 36 full', '2028, 2030, 2033, 2035',
-         f'64 baselines; {n_joint_v41} archived state evaluations', 'Coupled fleet retirement, raw ramp, triage and 50% access LP'),
+         f'64 baselines; {n_joint_v41} annual states ({n_jc} + {n_ovlp})', 'Coupled fleet retirement, raw ramp, triage and 50% access LP'),
         ('Forward upgrading/HP load and slower-VRE 2035', '46 zones (30 countries)', '8 stratified', '2028, 2030, 2033, 2035',
-         f'40 baselines; {n_ex_ld} paired evaluations (80 + 8)', 'Forward upgrading (4 yrs), HP (2028/35) and 50% slower VRE'),
-        ('Operating-plant benchmarks (Pinerolo and Ruhleben)', '24-zone and 46-zone networks', '8 stratified', '2028, 2030, 2033, 2035',
-         f'48 baselines; {n_sites} paired evaluations (64 + 16)', 'Equal raw biogas with measured/assumed parameter split'),
+         f'40 baselines (32 + 8); {n_ex_ld} annual pairs ({n_ld80} + {n_sv16})', 'Forward load (2028-35) and 2035 50% slower VRE (447.3 and 161.9 TWh)'),
+        ('Operating-plant benchmarks (Pinerolo and Ruhleben)', '24-zone and 46-zone networks', '8 stratified (annual); 2w x 4m (monthly)', '2028, 2035 annual; 2028-35 monthly',
+         f'{n_site_ann_base} annual + {n_site_mon_base} monthly baselines; {n_site_ann} annual ({n_sy24} + {n_s46}) + {n_site_mon} monthly pairs', 'Equal raw biogas (40.8 and 35.8 GWh/yr) with measured/assumed split'),
         ('Flexible adequacy reserve and siting subnetwork', '24 zones (15 countries)', '36 (reserve) / 20 (siting)', '2028-2035 / 2035',
-         f'{n_res24} reserve + {n_sit24} siting evaluations', 'Subnetwork adequacy reserve and deficit-siting benchmark'),
+         f'{n_res24} annual reserve pairs + {n_sit24} siting runs ({n_sit_boost} + {n_sit_nofs})', 'Subnetwork adequacy reserve and deficit-siting benchmark'),
     ]
     pd.DataFrame(cov_rows, columns=['Experiment_module', 'Network_scope', 'Weather_sample', 'Horizons', 'Run_count', 'Accounting_and_role']).to_csv(
         SD / 'experiment_coverage_matrix.csv', index=False

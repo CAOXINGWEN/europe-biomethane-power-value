@@ -67,7 +67,7 @@ ov = pd.read_csv(SD / 'eraa_bio_overlap_audit.csv')
 fl_cf = pd.read_csv(SD / 'exp2_fleet_counterfactual_summary.csv')
 ov_rows = []
 tag_labels = [
-    ('Fleet_Removal_Reanchored_36w', '100\\% retirement, re-solved hydro (36w primary)'),
+    ('Fleet_Removal_Reanchored_36w', '100\\% retirement, warm-start hydro (36w primary)'),
     ('Fleet_Removal_Reanchored', '100\\% retirement, re-solved hydro (8w)'),
     ('Fleet_Removal_FixedAnchors', '100\\% removal, fixed hydro (8w)'),
     ('Fleet_CappedBio_Removal', 'Country-capped ERAA bio removal (8w)'),
@@ -241,9 +241,21 @@ for tg, flab, rk in f_order:
     rf = fs35.loc[tg]
     u_raw = float(rf['energy_stage_site_net_25'] - rf['full_lca_site_net_25'])
     if rk is not None:
-        esca_s = f"{red_df.loc[rk, 'e_sca_statutory_g_MJ']:.1f} / {red_df.loc[rk, 'e_td_statutory_g_MJ']:.1f}"
+        esca_v = float(red_df.loc[rk, 'e_sca_statutory_g_MJ'])
+        etd_v = float(red_df.loc[rk, 'e_td_statutory_g_MJ'])
+        eeng_v = float(red_df.loc[rk, 'e_eng_td_g_MJ'] + red_df.loc[rk, 'e_eng_proc_ex_elec_leak_g_MJ'])
+        esca_s = f'{esca_v:.1f}, {etd_v:.1f} / {eeng_v:+.1f}'
     else:
-        esca_s = '$-$68.1 / 1.3'
+        # 2035 Central AD shares: 60.82% manure, 29.21% agri_residues, 9.97% biowaste_sludge
+        w_m, w_a, w_b = 272.04 / 447.33, 130.67 / 447.33, 44.62 / 447.33
+        esca_m = w_m * float(red_df.loc['manure', 'e_sca_statutory_g_MJ'])
+        etd_m = w_m * float(red_df.loc['manure', 'e_td_statutory_g_MJ']) + w_b * float(red_df.loc['biowaste_sludge', 'e_td_statutory_g_MJ'])
+        eeng_m = (
+            w_m * float(red_df.loc['manure', 'e_eng_td_g_MJ'] + red_df.loc['manure', 'e_eng_proc_ex_elec_leak_g_MJ']) +
+            w_a * float(red_df.loc['agri_residues', 'e_eng_td_g_MJ'] + red_df.loc['agri_residues', 'e_eng_proc_ex_elec_leak_g_MJ']) +
+            w_b * float(red_df.loc['biowaste_sludge', 'e_eng_td_g_MJ'] + red_df.loc['biowaste_sludge', 'e_eng_proc_ex_elec_leak_g_MJ'])
+        )
+        esca_s = f'{esca_m:.1f}, {etd_m:.1f} / {eeng_m:+.1f}'
     lca_rows.append([
         flab,
         f"{rf['biomethane_TWh']:.1f} ({rf['deliverable_biomethane_TWh']:.1f})",
@@ -254,8 +266,13 @@ for tg, flab, rk in f_order:
         f"{rf['opp_cost_grid_minus_site']:+.3f}",
     ])
 lca_rows.append('MIDRULE')
+fu_label_map = {
+    'Existing Biogas Fleet (2023 observed, retirement counterfactual)': 'Existing biogas fleet (2023 retirement)',
+    'Illustrative Transition Ramp (2028 -> 2035 annual range)': 'Illustrative ramp (2035 endpoint)',
+}
 for r_fu in fu_df.itertuples():
-    pname = str(r_fu.portfolio).replace('_', ' ').replace('->', '$\\to$')
+    raw_p = str(r_fu.portfolio).replace('_', ' ')
+    pname = fu_label_map.get(raw_p, raw_p.replace('->', '$\\to$'))
     lca_rows.append([
         pname,
         f'{r_fu.plant_gate_raw_biogas_TWh:.2f} ({r_fu.route2_deliverable_biomethane_TWh:.2f})',
@@ -267,7 +284,7 @@ for r_fu in fu_df.itertuples():
     ])
 write_table(
     'lca_fu_table',
-    ['Feedstock stream or closed raw-biogas ledger', 'Raw (Deliv.) TWh', '$e_{\\rm sca}$ / $e_{\\rm td}$', '$u_{\\rm raw}$ (t/MWh)', 'Site En./LCA', 'Grid En./LCA', 'Grid$-$Site'],
+    ['Feedstock stream or closed raw-biogas ledger', 'Raw (Deliv.) TWh', 'Stat. / Eng. (g MJ$^{-1}$)', '$u_{\\rm raw}$ (t/MWh)', 'Site En./LCA', 'Grid En./LCA', 'Grid$-$Site'],
     lca_rows, 'lrrrrrr'
 )
 
@@ -301,19 +318,19 @@ for t_k, t_l in ld_labels:
             f"{mean_dp:.4f} (max {max_dp:.4f})",
         ])
 sens_rows.append('MIDRULE')
-for sv_tag, base_tag, sv_lab in [
-    ('Central_SlowVRE_2035', 'Central', 'Slower 2035 VRE (50\\% growth): Central AD'),
-    ('Fleet_SlowVRE_2035', 'Fleet', 'Slower 2035 VRE (50\\% growth): Biogas fleet'),
+for sv_tag, sv_lab in [
+    ('Central_SlowVRE_2035', 'Slower 2035 VRE (50\\% growth): Central ($447.3$ TWh)'),
+    ('Fleet_SlowVRE_2035', 'Slower 2035 VRE (50\\% growth): Fleet ($+0.40B$)'),
 ]:
     g_sv = sv_df[sv_df.tag == sv_tag]
-    g_bs = pbw8[(pbw8.tag == base_tag) & (pbw8.year == 2035)]
     n_pos_sv = int((g_sv['net_site_energy_25'] > 0).sum())
     opp_sv = float(g_sv['opp_cost_equal_raw_25'].mean())
+    base_d_same = float(g_sv['D_same_dose_base_2035'].mean())
     sens_rows.append([
         sv_lab,
         2035,
         f"{g_sv['biomethane_TWh'].mean():.1f} TWh",
-        f"Base $D={g_bs['D'].mean():.3f}$",
+        f"Base $D={base_d_same:.3f}$",
         f"Slow $D={g_sv['D'].mean():.3f}$",
         f"Site: {g_sv['net_site_energy_25'].mean():+.3f} ({n_pos_sv}/8$>$0)",
         f"Grid$-$Site: +{opp_sv:.3f}",
@@ -450,7 +467,7 @@ write_table(
     'coverage_table',
     ['Experiment module', 'Network', 'Weathers', 'Horizons', 'Baselines and evaluations', 'Accounting and analytical role'],
     cov_rows,
-    r'>{\raggedright\arraybackslash}p{34mm}>{\raggedright\arraybackslash}p{21mm}>{\raggedright\arraybackslash}p{24mm}>{\raggedright\arraybackslash}p{17mm}>{\raggedright\arraybackslash}p{24mm}>{\raggedright\arraybackslash}p{36mm}'
+    r'>{\raggedright\arraybackslash}p{32mm}>{\raggedright\arraybackslash}p{20mm}>{\raggedright\arraybackslash}p{23mm}>{\raggedright\arraybackslash}p{18mm}>{\raggedright\arraybackslash}p{29mm}>{\raggedright\arraybackslash}p{34mm}'
 )
 
 sec_files = list((V / 'sections').glob('*.tex'))

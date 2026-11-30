@@ -107,15 +107,31 @@ check('fu_ledger_route1_40pct_exact', np.allclose(fu_df['route1_onsite_electrici
 check('fu_ledger_route2_K09408_exact', np.allclose(fu_df['route2_deliverable_biomethane_TWh'], 0.9408 * fu_df['plant_gate_raw_biogas_TWh'], atol=1e-2))
 check('fu_ledger_route2_upgload_exact', np.allclose(fu_df['route2_upgrading_electricity_load_TWh_e'], 0.03 * fu_df['route2_deliverable_biomethane_TWh'], atol=1e-3))
 
-# Verify RED II Part D hybrid inventory provenance & Table S12 unique-key run counts
+# Verify statutory RED II Part D vs engineering inventory separation & Table S12 unique-key run counts
 red_df = read('red_ii_part_d_lca_v40').set_index('feedstock_key')
 close('red_ii_manure_etd_0_9', red_df.loc['manure', 'e_td_statutory_g_MJ'], 0.9, 1e-9)
 close('red_ii_biowaste_etd_0_5', red_df.loc['biowaste_sludge', 'e_td_statutory_g_MJ'], 0.5, 1e-9)
 close('red_ii_manure_esca_111_9', red_df.loc['manure', 'e_sca_statutory_g_MJ'], -111.9, 1e-9)
+close('red_ii_residue_statutory_etd_zero', [red_df.loc['agri_residues', 'e_td_statutory_g_MJ'], red_df.loc['woody_biosng', 'e_td_statutory_g_MJ']], [0.0, 0.0], 1e-9)
+check('red_ii_upstream_formula_exact', np.allclose(
+    red_df['e_ec_statutory_g_MJ'] + red_df['e_td_statutory_g_MJ'] + red_df['e_sca_statutory_g_MJ'] + red_df['e_eng_td_g_MJ'] + red_df['e_eng_proc_ex_elec_leak_g_MJ'],
+    red_df['net_upstream_g_per_MJ_CH4'], atol=1e-9
+))
 
-cov_df = read('experiment_coverage_matrix')
-ctry_cov = cov_df[cov_df['Experiment_module'].str.contains('Single-country', na=False)]
-check('coverage_table_single_country_1008', len(ctry_cov) == 1 and '1,008' in str(ctry_cov['Run_count'].iloc[0]))
+cov_df = read('experiment_coverage_matrix').set_index('Experiment_module')
+check('coverage_table_single_country_1008', '1,008 annual pairs (960 + 48)' in str(cov_df.loc['Single-country perturbations and Top-6 5x checks', 'Run_count']))
+check('coverage_table_load_slowvre_96', '96 annual pairs (80 + 16)' in str(cov_df.loc['Forward upgrading/HP load and slower-VRE 2035', 'Run_count']) and
+      len(read('exp5_explicit_load_vs_proxy')) + len(read('exp6_slow_vre_2035')) == 96)
+check('coverage_table_sites_64_ann_64_mon', '64 annual (32 + 32) + 64 monthly pairs' in str(cov_df.loc['Operating-plant benchmarks (Pinerolo and Ruhleben)', 'Run_count']) and
+      len(read('site52/site_year')) + len(read('exp_site_46z_by_weather')) == 64 and len(read('site52/matched_sites')) == 64)
+
+# Verify Round-3 post-processing closures: Ramp fossil TWh, same-dose superposition, and common-R0 S22
+rc_chk = read('rollout_cumulative_2028_2035')
+rmp_grd_f = float(rc_chk[(rc_chk.portfolio_basis == 'Gradual_Transition_Ramp') & (rc_chk.strategy == 'Immediate_Grid_Injection')]['fossil_displaced_TWh'].iloc[0])
+close('ramp_grid_fossil_displaced_2345_51_TWh', rmp_grd_f, 2345.508323, 0.05)
+sup_chk = read('superposition_vs_saturation_30country')
+close('superposition_2035_same_dose_447_33_TWh', sup_chk[sup_chk.year == 2035]['joint_continental_TWh'].mean(), 447.329795, 1e-2)
+close('superposition_2035_same_dose_minus_5_55_pct', sup_chk[sup_chk.year == 2035]['saturation_pct'].mean(), -5.546176, 1e-2)
 
 # 6. Verify 30-country coverage
 c30 = read('country_30_summary')
@@ -154,6 +170,10 @@ for w, g in m23.groupby('weather'):
 
 s22 = read('scale_2x2_by_weather')
 check('scale_2x2_all_36_weathers', s22.groupby('pair').weather.nunique().min() == 36, s22.groupby('pair').weather.nunique().to_dict())
+close('scale_2x2_common_R0_fleet_D11', s22[s22.pair == 'scale_FW_to_Fleet']['D_11_both'].mean(), 0.144306357, 1e-5)
+sh_s22 = read('shapley_summary')
+close('scale_FW_to_Fleet_70_7_mix', sh_s22[(sh_s22.kind == 'scale_FW_to_Fleet') & (sh_s22.metric == 'D') & (sh_s22.factor == 'mix')]['share_of_change_pct'].iloc[0], 70.66064, 1e-2)
+close('scale_Fleet_to_Central_83_8_vol', sh_s22[(sh_s22.kind == 'scale_Fleet_to_Central') & (sh_s22.metric == 'D') & (sh_s22.factor == 'total')]['share_of_change_pct'].iloc[0], 83.84473, 1e-2)
 for r in s22.itertuples():
     phi_mix_chk = 0.5 * ((r.D_10_mix_only - r.D_00) + (r.D_11_both - r.D_01_vol_only))
     phi_tot_chk = 0.5 * ((r.D_01_vol_only - r.D_00) + (r.D_11_both - r.D_10_mix_only))
@@ -191,6 +211,7 @@ if IS_FULL_MANUSCRIPT:
     abs_words = len(abs_en_raw.split())
     check('abstract_en_150word_limit', 115 <= abs_words <= 150, abs_words)
     check('abstract_no_parentheses', '(' not in abs_en_raw and ')' not in abs_en_raw)
+    check('abstract_explicit_conditions_c_minor_1', all(tok in abs_en_raw for tok in ['without heat', '0.194', '0.161', '0.014', '173', '393']))
     check('introduction_no_parentheses', '(' not in intro_raw and ')' not in intro_raw)
 
     intro_paras = [b.strip() for b in re.split(r'\n\s*\n', re.sub(r'\\section\*\{[^}]*\}', '', intro_raw)) if b.strip()]
@@ -254,6 +275,9 @@ if IS_FULL_MANUSCRIPT:
 
     preamble_txt = (V / 'preamble_v19_en.tex').read_text()
     supp_tex_txt = (V / 'sections/supplement.tex').read_text()
+    ov_tab_txt = (V / 'tables/overlap_table.tex').read_text()
+    check('note5_access50_exact_error_a_minor_3', '<0.4\\%' not in supp_tex_txt and '4.02' in supp_tex_txt and '1.59\\%' in supp_tex_txt and '2.24\\%' in supp_tex_txt)
+    check('table_s2_warmstart_36w_label', 'warm-start hydro (36w primary)' in ov_tab_txt and 're-solved hydro (36w primary)' not in ov_tab_txt)
     check('captions_full_justified_tex', 'justification=justified' in preamble_txt and 'justification=raggedright' not in preamble_txt and 'justification=raggedright' not in supp_tex_txt)
     bib_text = (V / 'references_v19_en.bib').read_text()
     bibkeys = set(re.findall(r'^@\w+\{([^,]+),', bib_text, re.M))
