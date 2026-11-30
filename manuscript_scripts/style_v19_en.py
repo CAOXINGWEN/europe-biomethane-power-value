@@ -239,7 +239,7 @@ def _clip_rect(pts, x0, x1, y0, y1):
     return np.asarray(P)
 
 
-def countrymap(a, values, cmap=BLUE, norm=None, vmin=0.0, vmax=0.5, zero_color='#EEF2F6', frame=True, extent='pan_europe'):
+def countrymap(a, values, cmap=BLUE, norm=None, vmin=0.0, vmax=0.5, zero_color='#EEF2F6', frame=True, extent='pan_europe', aspect='equal', target_wh=None):
     """Render Europe-30 (or central-western Europe) in Lambert Azimuthal Equal-Area projection."""
     geo = read_json('countries')
     if norm is None:
@@ -259,6 +259,13 @@ def countrymap(a, values, cmap=BLUE, norm=None, vmin=0.0, vmax=0.5, zero_color='
         _, by1 = laea(16.0, 70.6)
         X0, X1, Y0, Y1 = bx0 - 110.0, bx1 + 90.0, by0 - 95.0, by1 + 70.0
         lon_lo, lon_hi, lat_lo, lat_hi = -12.5, 36.5, 34.2, 71.5
+
+    if target_wh is not None:
+        asp_num = 1.0 if aspect == 'equal' else float(aspect)
+        req_dx = (Y1 - Y0) * float(target_wh) * asp_num
+        if req_dx > (X1 - X0):
+            xc_mid = 0.5 * (X0 + X1) - 35.0
+            X0, X1 = xc_mid - 0.5 * req_dx, xc_mid + 0.5 * req_dx
 
     for feature in geo['features']:
         k = feature['properties']['CNTR_ID']
@@ -286,10 +293,10 @@ def countrymap(a, values, cmap=BLUE, norm=None, vmin=0.0, vmax=0.5, zero_color='
 
     if frame:
         from matplotlib.patches import Rectangle
-        a.add_patch(Rectangle((X0, Y0), X1 - X0, Y1 - Y0, fill=False, ec='#CBD5E1', lw=0.4, zorder=4))
+        a.add_patch(Rectangle((X0, Y0), X1 - X0, Y1 - Y0, fill=False, ec='#CBD5E1', lw=0.45, zorder=4))
     a.set_xlim(X0, X1)
     a.set_ylim(Y0, Y1)
-    a.set_aspect('equal')
+    a.set_aspect(aspect)
     a.axis('off')
     return matplotlib.cm.ScalarMappable(norm=norm, cmap=cmap)
 

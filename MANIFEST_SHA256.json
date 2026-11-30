@@ -25,8 +25,8 @@
       "bytes": 4664
     },
     "Source_Data_v19_en.xlsx": {
-      "sha256": "e64d599e24226b50b9c7efb3a238b66d37db951ee2d4337ca73cdb783656f184",
-      "bytes": 2077385
+      "sha256": "2bf17b8862f19149cf378aea2d42d9aedc1b667c8a24e4b3bb9ea19d7366265a",
+      "bytes": 2077388
     },
     "closure_v40/run_v40_closure.py": {
       "sha256": "53e80c191d9146512e1fef8e0919f61d7d1c3a48ea1b1f4a830f0185a95c521b",
@@ -101,12 +101,12 @@
       "bytes": 14441
     },
     "figures/fig1_trajectory.pdf": {
-      "sha256": "6d89b453a8e9433fa9d25bb7502de64cb93d7b7860a754ecb526154be812f8c5",
-      "bytes": 111408
+      "sha256": "ee57334d11cb59313aae2eb040e7e25cdfc086b5bd8d9d9eb8a72a46eba1976d",
+      "bytes": 112581
     },
     "figures/fig1_trajectory.png": {
-      "sha256": "3a8833e7cca9d30eba5483b76152f18f91ff7f346553d98905a82e0765057ffe",
-      "bytes": 648618
+      "sha256": "a26525bbb617658c9cd3dfe5f6879c7aefe5d18f35cf3bc80549f53a15dcae04",
+      "bytes": 665038
     },
     "figures/fig2_mechanism.pdf": {
       "sha256": "3684407eb92935548ffdbb1d4c59b032a74eaaaa67a3b86d6df17f8e7dc71132",
@@ -117,20 +117,20 @@
       "bytes": 652335
     },
     "figures/fig3_spatial_scale.pdf": {
-      "sha256": "ff54885ecbec68483b0012484755329c1ba4cce2a79c0dd3a0687c846b78c8a4",
-      "bytes": 131638
+      "sha256": "3bcb92ba428db92441f2bf49c25b6d99dda65271321243228d6dfa3a6393f532",
+      "bytes": 139823
     },
     "figures/fig3_spatial_scale.png": {
-      "sha256": "22a2deb22c997e5ea649e67681e57cbef6a8519604546fdace33c23ade73d524",
-      "bytes": 572744
+      "sha256": "615bf21d1733e025c90f44c8a4ff3f9eee79f3f927265627bd9a82491c5f49b9",
+      "bytes": 575584
     },
     "figures/fig4_boundaries.pdf": {
-      "sha256": "ccc5777914445abfce0feae1cb956b3d233861fec45ca508aee89318d65c3f23",
-      "bytes": 337481
+      "sha256": "efcafafe25385ee84668b767c7771feb2b40610f06356e0cc9551925f05a5cc7",
+      "bytes": 338055
     },
     "figures/fig4_boundaries.png": {
-      "sha256": "8ca094d00e09020ced03332c94fca5f1bc6373a003433ffe58ef3506b7c8825f",
-      "bytes": 656225
+      "sha256": "452a2120f4ac104c46a15660fa0e6b59894f100226810f942ec87900a1c2a14f",
+      "bytes": 707874
     },
     "figures/figED10_costs_pathways.pdf": {
       "sha256": "e4791e99c2491f2978eec05b513c007bffddab02912ea47d128297f031d593d0",
@@ -229,24 +229,24 @@
       "bytes": 26244
     },
     "manuscript_scripts/main_figures_v19_en.py": {
-      "sha256": "bd1d8d7a08f1afcad8e06b1b90fd672fc6996575d5eb943e8e5fe2654c8b91d9",
-      "bytes": 86678
+      "sha256": "986eba7b0d80e1f9b0f4214c4113951d0da66ef850ecca19c6c980b9c93512d5",
+      "bytes": 91687
     },
     "manuscript_scripts/qa_v19_en.py": {
       "sha256": "3c13a6c757ea4daa7a3cb518f4100d738bdc6c2fc3da5ee279fd643cfd067899",
       "bytes": 26590
     },
     "manuscript_scripts/style_v19_en.py": {
-      "sha256": "749de9f0e641c3cd610a14fd9ae9eb80af3f808ad5bb3b53682467f919e86f4e",
-      "bytes": 13305
+      "sha256": "b06af4d05222ef8863afa8237eae69b413755f3a8723494f8d1ed8e80298a517",
+      "bytes": 13627
     },
     "manuscript_scripts/supp_figures_v19_en.py": {
       "sha256": "3f59c9283ce8816e9705c8f6c95c0e6a67d8a9e12ab2cd18029303f78d63f7ef",
       "bytes": 85447
     },
     "manuscript_scripts/sync_prose_v19_en.py": {
-      "sha256": "80d230144a4538006b429574d65d1ff134d79491a15c9180966d14d528d5a568",
-      "bytes": 133884
+      "sha256": "46bc9d86b6f3c693f323c366a33338de96778bdf8173c7695dd31a2101eca8eb",
+      "bytes": 133985
     },
     "manuscript_scripts/sync_source_data_v19_en.py": {
       "sha256": "6226e11f6ad49d46036cb4186c98bcd81e0c03b2480c9e41fb98a32aa44276b1",

@@ -14,7 +14,7 @@ import pandas as pd
 from scipy.stats import gaussian_kde
 from scipy.interpolate import PchipInterpolator
 from matplotlib import colors
-from matplotlib.patches import Rectangle, Patch, FancyBboxPatch, PathPatch
+from matplotlib.patches import Rectangle, Patch, FancyBboxPatch, PathPatch, Wedge, Circle
 from matplotlib.path import Path as MplPath
 from style_v19_en import (
     plt, fig, ax, label, grid, yearaxis, band, laea, countrymap, export, read, read_json,
@@ -77,8 +77,8 @@ def fig1_trajectory():
     pfw = ps[ps.tag == 'Legacy15_FoodWaste'].set_index('year').loc[YEARS]
 
     f = fig(190)
-    # Row 1: a (Sankey), b (36-weather raincloud + Fleet/FW overlays), c (cascading waterfall)
-    a = ax(f, 2, 7, 58, 46)
+    # Row 1: a (System-boundary & conversion cascade), b (36-weather raincloud + Fleet/FW overlays), c (cascading waterfall)
+    a = ax(f, 2.5, 6.5, 59.5, 47.0)
     b = ax(f, 72, 7, 58, 46)
     c = ax(f, 143, 7, 35, 46)
     # Row 2: d (carrier-resolved fossil stream + coal inset), e (pathway opportunity chasm), f (split-density ridgelines)
@@ -93,97 +93,122 @@ def fig1_trajectory():
     xf_yr = np.linspace(2028, 2035, 160)
 
     # =========================================================================
-    # --- a: Pan-European cubic-Bezier Sankey energy & displacement flows ---
+    # --- a: Editorial System-Boundary & Quantitative Pathway Cascade ---
     # =========================================================================
-    a.set_xlim(0.0, 10.6)
-    a.set_ylim(-0.08, 4.35)
+    a.set_xlim(0.0, 106.5)
+    a.set_ylim(-2.0, 82.5)
     a.axis('off')
     d28 = float(pc.loc[2028, 'D_mean'])
     d35 = float(pc.loc[2035, 'D_mean'])
     k_raw = 0.9408
     dsl = k_raw * (0.6603 / 0.8299)  # K=0.9408 * JEC v5 CNG-vs-diesel parity (~0.749 per MWh_raw)
 
-    H = 0.86
-    nw = 0.24
-    x0, x1, x2 = 0.25, 3.85, 7.45
+    # Top column headers
+    a.text(8.1, 81.8, 'Plant gate', fontsize=7.0, weight='bold', color=MUTED, ha='center', va='top')
+    a.text(40.8, 81.8, 'Conversion & use', fontsize=7.0, weight='bold', color=MUTED, ha='center', va='top')
+    a.text(83.5, 81.8, 'Fossil displaced', fontsize=7.0, weight='bold', color=MUTED, ha='center', va='top')
 
-    for xv in (x0 + nw / 2, x1 + nw / 2, x2 + nw / 2):
-        a.plot([xv, xv], [0.06, 3.96], color='#E6ECF2', lw=0.55, ls=':', zorder=0)
-    a.text(x0, 4.24, '1.0 MWh\nraw input', fontsize=7.0, va='top', ha='left', color=MUTED, linespacing=1.05)
-    a.text(x1 + nw / 2, 4.24, 'Conversion\nstage', fontsize=7.0, va='top', ha='center', color=MUTED, linespacing=1.05)
-    a.text(x2 + nw / 2, 4.24, 'Fossil fuel\ndisplaced', fontsize=7.0, va='top', ha='center', color=MUTED, linespacing=1.05)
+    # Dashed system-boundary container around conversion & substitution stages
+    a.add_patch(FancyBboxPatch(
+        (19.4, 11.2), 86.5, 64.5,
+        boxstyle='round,pad=0.0,rounding_size=2.2',
+        facecolor='#FAFBFD', edgecolor='#CBD5E1', lw=0.6, ls='--', zorder=0
+    ))
 
-    for yb_c, yt_c in [(2.66, 3.74), (1.36, 2.42), (0.06, 1.12)]:
+    # Left unified 1.0 MWh Plant-Gate Raw Biogas origin hub
+    a.add_patch(FancyBboxPatch(
+        (0.5, 17.5), 15.2, 51.5,
+        boxstyle='round,pad=0.0,rounding_size=2.3',
+        facecolor='#F1F5F9', edgecolor='#94A3B8', lw=0.75, zorder=2
+    ))
+    a.add_patch(FancyBboxPatch(
+        (0.5, 17.5), 15.2, 2.1,
+        boxstyle='round,pad=0.0,rounding_size=0.8',
+        facecolor='#64748B', edgecolor='none', zorder=3
+    ))
+    # Minimalist vector anaerobic digester dome icon inside hub
+    a.add_patch(Rectangle((4.3, 55.0), 7.6, 5.0, facecolor='#CBD5E1', edgecolor='#475569', lw=0.65, zorder=3))
+    a.add_patch(Wedge((8.1, 60.0), 3.8, 0, 180, facecolor='#99D5C9', edgecolor='#1F9E89', lw=0.7, zorder=4))
+    a.plot([4.1, 12.1], [60.0, 60.0], color='#475569', lw=0.6, zorder=5)
+    a.plot([8.1, 8.1, 10.6], [63.8, 65.4, 65.4], color='#1F9E89', lw=0.7, zorder=4)
+
+    a.text(8.1, 47.0, '1.0', fontsize=8.4, weight='bold', color=INK, ha='center', va='center', zorder=5)
+    a.text(8.1, 39.6, 'MWh', fontsize=7.2, weight='bold', color=INK, ha='center', va='center', zorder=5)
+    a.text(8.1, 29.0, 'Raw\nbiogas', fontsize=7.0, color=MUTED, ha='center', va='center', linespacing=1.05, zorder=5)
+
+    # Smooth cubic-Bezier branching flows from Plant Gate hub into the 3 pathway cards
+    card_specs = [
+        (65.0, 47.2, C['power'],  '#FDF5F4', '#EABFB9', '#992F24', 'On-site engine', '$\\eta_e$=40% · 0.4 MWh$_e$'),
+        (43.4, 43.4, C['inject'], '#F1FAF8', '#A7DFD4', '#116A5B', 'Grid upgrading', '$K$=0.94 · 1:1 gas'),
+        (21.8, 39.6, C['truck'],  '#F2F7FB', '#B3CDE0', '#24526B', 'CNG freight',    'vs road diesel'),
+    ]
+    for yc_card, y_hub_out, col_acc, bg_card, ec_card, txt_col, title_s, sub_s in card_specs:
+        xm_b = 18.5
+        p_bez = MplPath(
+            [(15.7, y_hub_out), (xm_b, y_hub_out), (xm_b - 0.4, yc_card), (21.2, yc_card)],
+            [MplPath.MOVETO, MplPath.CURVE4, MplPath.CURVE4, MplPath.CURVE4]
+        )
+        a.add_patch(PathPatch(p_bez, facecolor='none', edgecolor=col_acc, lw=1.25, alpha=0.82, zorder=2))
+        a.scatter([15.7], [y_hub_out], s=8, color=col_acc, edgecolor='white', lw=0.35, zorder=4)
+        # Editorial rounded pathway card with crisp left accent bar
+        ch = 16.0
         a.add_patch(FancyBboxPatch(
-            (0.05, yb_c), 10.45, yt_c - yb_c,
-            boxstyle='round,pad=0.0,rounding_size=0.10',
-            facecolor='#F8FAFC', edgecolor='#E8EEF4', lw=0.45, zorder=0
+            (21.2, yc_card - ch / 2), 40.4, ch,
+            boxstyle='round,pad=0.0,rounding_size=1.8',
+            facecolor=bg_card, edgecolor=ec_card, lw=0.65, zorder=3
         ))
+        a.add_patch(FancyBboxPatch(
+            (21.2, yc_card - ch / 2), 2.0, ch,
+            boxstyle='round,pad=0.0,rounding_size=0.8',
+            facecolor=col_acc, edgecolor='none', zorder=4
+        ))
+        a.text(24.2, yc_card + 3.2, title_s, fontsize=7.0, weight='bold', color=txt_col, ha='left', va='center', zorder=5)
+        a.text(24.2, yc_card - 3.4, sub_s, fontsize=7.0, color=MUTED, ha='left', va='center', zorder=5)
+        # Connector from card to quantitative displacement gauge
+        a.plot([61.6, 64.6], [yc_card, yc_card], color=col_acc, lw=0.85, alpha=0.75, zorder=2)
 
-    # Track 1: Continuous on-site power (Europe-30 Central AD)
-    y1_bot = 2.75
-    y1_top = y1_bot + H
-    y1_e_bot = y1_bot
-    y1_e_top = y1_bot + 0.40 * H
-    y1_l_bot = y1_e_top + 0.10
-    y1_l_top = y1_l_bot + 0.56 * H
-    _bezier_band(a, x0 + nw, x1 - 0.20, y1_bot + 0.40 * H, y1_top, y1_l_bot, y1_l_top, '#CBD5E1', alpha=0.52, z=1)
-    _node_bar(a, x1 - 0.20, y1_l_bot, y1_l_top, 0.14, '#CBD5E1', z=3, ec='white', lw=0.4)
-    _bezier_band(a, x0 + nw, x1, y1_bot, y1_bot + 0.40 * H, y1_e_bot, y1_e_top, C['power'], alpha=0.84, z=2)
-    y1_d28_bot, y1_d28_top = y1_bot, y1_bot + d28 * H
-    y1_d35_bot, y1_d35_top = y1_bot, y1_bot + d35 * H
-    _bezier_band(a, x1 + nw, x2, y1_e_bot, y1_e_top, y1_d28_bot, y1_d28_top, '#E48B7D', alpha=0.46, z=2)
-    _bezier_band(a, x1 + nw, x2, y1_e_bot, y1_e_bot + (d35 / max(d28, 1e-6)) * 0.40 * H, y1_d35_bot, y1_d35_top, C['power'], alpha=0.94, z=3)
-    _node_bar(a, x0, y1_bot, y1_top, nw, C['power'])
-    _node_bar(a, x1, y1_e_bot, y1_e_top, nw, '#A9382C')
-    _node_bar(a, x2, y1_d28_bot, y1_d28_top, nw, '#E48B7D', z=4)
-    _node_bar(a, x2, y1_d35_bot, y1_d35_top, nw, '#8F281E', z=5)
-    a.text(0.5 * (x0 + nw + x1), 0.5 * (y1_e_bot + y1_e_top), 'Site power', fontsize=7.0, weight='bold',
-           color='white', va='center', ha='center', zorder=6)
-    a.text(0.5 * (x0 + nw + x1 - 0.16), 0.5 * (y1_l_bot + y1_l_top), '0.60 heat/loss', fontsize=7.0,
-           color=MUTED, va='center', ha='center', zorder=6)
-    a.text(0.5 * (x1 + nw + x2), max(y1_d28_top, y1_e_top) + 0.10, '0.40 MWh$_e$', fontsize=7.0, color=C['power'], va='bottom', ha='center')
-    a.text(x2 + nw + 0.18, max(y1_d28_top + 0.06, y1_d35_top + 0.24), f"'28: {d28:.2f}", fontsize=7.0, color='#B85648', va='center', ha='left')
-    a.text(x2 + nw + 0.18, y1_d35_bot + 0.06, f"'35: {d35:.2f}", fontsize=7.0, weight='bold', color='#8F281E', va='center', ha='left')
-    a.annotate('', xy=(x2 + nw / 2, y1_d35_top + 0.02), xytext=(x2 + nw / 2, y1_d28_top + 0.16),
-               arrowprops=dict(arrowstyle='-|>', color='#8F281E', lw=0.85, mutation_scale=6.5), zorder=6)
+    # Right quantitative Fossil-Displacement Gauge (shared 0.0 -> 1.0 MWh horizontal scale)
+    gx0 = 64.6
+    gw_unit = 33.2  # 1.00 MWh width
+    for frac_g in (0.5, 1.0):
+        xg = gx0 + frac_g * gw_unit
+        a.plot([xg, xg], [12.5, 73.8], color='#E2E8F0', lw=0.5, ls=':', zorder=1)
+    a.plot([gx0, gx0], [12.5, 74.0], color='#64748B', lw=0.7, zorder=4)
+    a.plot([gx0, gx0 + gw_unit], [12.5, 12.5], color='#64748B', lw=0.6, zorder=4)
+    for frac_g, lab_g in [(0.0, '0'), (0.5, '0.5'), (1.0, '1.0')]:
+        xg = gx0 + frac_g * gw_unit
+        a.plot([xg, xg], [11.2, 12.5], color='#64748B', lw=0.55, zorder=4)
+        a.text(xg, 10.3, lab_g, fontsize=7.0, color=MUTED, ha='center', va='top')
+    a.text(gx0 + 0.5 * gw_unit, -1.2, 'MWh / MWh raw', fontsize=7.0, color=MUTED, ha='center', va='bottom')
 
-    # Track 2: Direct gas-grid injection (K=0.9408 upgrading & delivery from 1.0 MWh raw biogas)
-    y2_bot = 1.46
-    y2_top = y2_bot + H
-    y2_g_top = y2_bot + k_raw * H
-    _bezier_band(a, x0 + nw, x1, y2_bot, y2_g_top, y2_bot, y2_g_top, C['inject'], alpha=0.58, z=2)
-    _bezier_band(a, x1 + nw, x2, y2_bot, y2_g_top, y2_bot, y2_g_top, C['inject'], alpha=0.78, z=2)
-    _node_bar(a, x0, y2_bot, y2_top, nw, C['inject'])
-    _node_bar(a, x1, y2_bot, y2_g_top, nw, '#167D6C')
-    _node_bar(a, x2, y2_bot, y2_g_top, nw, '#136B5D')
-    a.text(0.5 * (x0 + nw + x1), 0.5 * (y2_bot + y2_g_top), 'Upgrading\n($K=0.94$)', fontsize=7.0, weight='bold',
-           color='white', va='center', ha='center', linespacing=1.05, zorder=6)
-    a.text(0.5 * (x1 + nw + x2), 0.5 * (y2_bot + y2_g_top), 'Gas grid\n1:1 parity', fontsize=7.0,
-           color='white', va='center', ha='center', linespacing=1.05, zorder=6)
-    a.text(x2 + nw + 0.18, 0.5 * (y2_bot + y2_g_top), f'{k_raw:.2f}\ngas', fontsize=7.0, weight='bold',
-           color='#136B5D', va='center', ha='left', linespacing=1.05)
+    # Route 1 bars: 2028 (0.46) eroding to 2035 (0.13, -73%)
+    yc1 = 65.0
+    w28 = d28 * gw_unit
+    w35 = d35 * gw_unit
+    a.add_patch(Rectangle((gx0, yc1 + 1.0), w28, 5.4, facecolor='#F2B8AF', edgecolor=C['power'], lw=0.65, ls='--', zorder=3))
+    a.add_patch(Rectangle((gx0, yc1 - 6.2), w35, 5.6, facecolor='#9E2F23', edgecolor='none', zorder=4))
+    a.text(gx0 + w28 + 1.0, yc1 + 3.7, f"'28: {d28:.2f}", fontsize=7.0, color='#A84336', ha='left', va='center', zorder=5)
+    a.text(gx0 + w35 + 1.0, yc1 - 3.5, f"'35: {d35:.2f} (−73%)", fontsize=7.0, weight='bold', color='#8F281E', ha='left', va='center', zorder=5)
 
-    # Track 3: Heavy-duty CNG truck vs road diesel
-    y3_bot = 0.16
-    y3_top = y3_bot + H
-    y3_d_bot = y3_bot
-    y3_d_top = y3_bot + dsl * H
-    y3_p_bot = y3_d_top + 0.06
-    y3_p_top = y3_p_bot + (1.0 - dsl) * H
-    _bezier_band(a, x0 + nw, x1 - 0.20, y3_bot + dsl * H, y3_top, y3_p_bot, y3_p_top, '#CBD5E1', alpha=0.48, z=1)
-    _node_bar(a, x1 - 0.20, y3_p_bot, y3_p_top, 0.14, '#CBD5E1', z=3, ec='white', lw=0.4)
-    _bezier_band(a, x0 + nw, x1, y3_bot, y3_bot + dsl * H, y3_d_bot, y3_d_top, C['truck'], alpha=0.68, z=2)
-    _bezier_band(a, x1 + nw, x2, y3_d_bot, y3_d_top, y3_d_bot, y3_d_top, C['truck'], alpha=0.84, z=2)
-    _node_bar(a, x0, y3_bot, y3_top, nw, C['truck'])
-    _node_bar(a, x1, y3_d_bot, y3_d_top, nw, '#2D6482')
-    _node_bar(a, x2, y3_d_bot, y3_d_top, nw, '#24526B')
-    a.text(0.5 * (x0 + nw + x1), 0.5 * (y3_d_bot + y3_d_top), 'CNG\ntruck', fontsize=7.0, weight='bold',
-           color='white', va='center', ha='center', linespacing=1.02, zorder=6)
-    a.text(0.5 * (x1 + nw + x2), 0.5 * (y3_d_bot + y3_d_top), 'vs road\ndiesel', fontsize=7.0,
-           color='white', va='center', ha='center', linespacing=1.02, zorder=6)
-    a.text(x2 + nw + 0.18, 0.5 * (y3_d_bot + y3_d_top), f'{dsl:.2f}\ndiesel', fontsize=7.0, weight='bold',
-           color='#24526B', va='center', ha='left', linespacing=1.05)
+    # Route 2 bar: Gas grid 0.94 MWh
+    yc2 = 43.4
+    wg = k_raw * gw_unit
+    a.add_patch(FancyBboxPatch(
+        (gx0, yc2 - 4.7), wg, 9.4,
+        boxstyle='round,pad=0.0,rounding_size=1.0',
+        facecolor=C['inject'], edgecolor='#126E5F', lw=0.55, zorder=3
+    ))
+    a.text(gx0 + 0.5 * wg, yc2, f'{k_raw:.2f} gas', fontsize=7.0, weight='bold', color='white', ha='center', va='center', zorder=5)
+
+    # Route 3 bar: CNG freight 0.75 MWh diesel
+    yc3 = 21.8
+    wd = dsl * gw_unit
+    a.add_patch(FancyBboxPatch(
+        (gx0, yc3 - 4.7), wd, 9.4,
+        boxstyle='round,pad=0.0,rounding_size=1.0',
+        facecolor=C['truck'], edgecolor='#23536D', lw=0.55, zorder=3
+    ))
+    a.text(gx0 + 0.5 * wd, yc3, f'{dsl:.2f} diesel', fontsize=7.0, weight='bold', color='white', ha='center', va='center', zorder=5)
 
     # =========================================================================
     # --- b: 36-weather raincloud (Europe-30 Central AD) + Fleet & FoodWaste ---
@@ -970,6 +995,7 @@ def fig3_spatial_scale():
     cr30 = read('country_30_crossing')
     sup = read('superposition_vs_saturation_30country')
     sc_sum = read('scale_curve_summary')
+    sc_bw = read('scale_curve_by_weather')
     res = read('resource_v39_pan_europe')
     s22 = read('scale_2x2_by_weather')
     pbw = read('portfolios_by_weather')
@@ -980,9 +1006,10 @@ def fig3_spatial_scale():
     b = ax(f, 80, 12, 46, 50)
     c = ax(f, 140, 12, 35, 50)
 
-    # Row 2: d (Top-16 domestic share 2028 vs 2035), e (Continuous 10-1,000 TWh continental nonlinear saturation curve!)
-    d_ax = ax(f, 13, 82, 76, 44)
-    e = ax(f, 108, 82, 70, 44)
+    # Row 2: d (Top-16 domestic share 2028 vs 2035), e (Dual-wing continental scale-saturation funnel, 10-1,000 TWh)
+    d_ax = ax(f, 13, 82, 73, 44)
+    e_left = ax(f, 94.0, 84.5, 34.5, 39.5)
+    e_right = ax(f, 143.5, 84.5, 34.5, 39.5)
 
     # Row 3: f (National supply weight shift: FoodWaste vs Fleet vs Central AD), g (36-weather 2x2), h (2D Spatial vs Scale phase plane!)
     g_w = ax(f, 15, 144, 48, 47)
@@ -1106,41 +1133,104 @@ def fig3_spatial_scale():
     grid(d_ax)
 
     # =========================================================================
-    # --- e: Continuous 10-1,000 TWh Continental Nonlinear Saturation Curve ---
+    # --- e: Dual-Wing Continental Scale-Saturation Funnel (10-1,000 TWh) ---
     # =========================================================================
-    for yr_s, col_s, lab_s in [(2028, C['navy'], '2028 (8 weathers)'), (2035, C['power'], '2035 (8 weathers)')]:
-        sub_sc = sc_sum[sc_sum.year == yr_s].sort_values('target_TWh')
-        xv = sub_sc['target_TWh'].to_numpy()
-        ym = sub_sc['D_mean'].to_numpy()
-        ylo = sub_sc['D_min'].to_numpy()
-        yhi = sub_sc['D_max'].to_numpy()
-        e.fill_between(xv, ylo, yhi, color=col_s, alpha=0.16, lw=0, zorder=2)
-        e.plot(xv, ym, color=col_s, lw=1.65, marker='o', ms=3.0, mfc='white', mec=col_s, mew=1.0, label=lab_s, zorder=4)
-        # Drop from 10 to 1000 TWh badge
-        drop_sc = 100.0 * (ym[-1] - ym[0]) / ym[0]
-        e.text(xv[-1] - 12.0, ym[-1] + (0.015 if yr_s == 2028 else -0.022), f'{drop_sc:.0f}%',
-               fontsize=7.0, weight='bold', color=col_s, ha='right', va='bottom' if yr_s == 2028 else 'top')
+    sc28 = sc_sum[sc_sum.year == 2028].sort_values('target_TWh').reset_index(drop=True)
+    sc35 = sc_sum[sc_sum.year == 2035].sort_values('target_TWh').reset_index(drop=True)
+    tiers_twh = sc28['target_TWh'].to_numpy()
+    y_sc = np.arange(len(tiers_twh))
 
-    # Vertical benchmark milestones (plant-gate raw fuel input, TWh raw/yr)
-    for x_m, m_lab, m_col in [
-        (161.9, 'Fleet\n162', C['fleet']),
-        (475.5, 'Central AD\n475 TWh', C['inject']),
-        (694.4, 'High\n694', MUTED),
+    navy_ramp = [colors.to_hex(colors.LinearSegmentedColormap.from_list('nv_s', ['#1D3B5A', '#5E8AB4'])(t))
+                 for t in np.linspace(0.0, 1.0, len(tiers_twh))]
+    warm_ramp = [colors.to_hex(colors.LinearSegmentedColormap.from_list('wm_s', ['#DE7A5E', '#8F281E'])(t))
+                 for t in np.linspace(0.0, 1.0, len(tiers_twh))]
+
+    rng_e = np.random.default_rng(24)
+    for idx_t, t_val in enumerate(tiers_twh):
+        # Left wing: 2028
+        m28_t = float(sc28.loc[idx_t, 'D_mean'])
+        lo28_t, hi28_t = float(sc28.loc[idx_t, 'D_min']), float(sc28.loc[idx_t, 'D_max'])
+        pts28 = sc_bw[(sc_bw.year == 2028) & np.isclose(sc_bw.target_TWh, t_val)]['D'].to_numpy()
+        e_left.barh(idx_t, m28_t, height=0.64, color=navy_ramp[idx_t], alpha=0.88, edgecolor='white', lw=0.35, zorder=2)
+        e_left.plot([lo28_t, hi28_t], [idx_t, idx_t], color=INK, lw=0.65, zorder=4)
+        e_left.scatter(pts28, idx_t + rng_e.uniform(-0.14, 0.14, len(pts28)), s=4.8,
+                       color='#162F48', edgecolor='white', lw=0.2, alpha=0.82, zorder=5)
+
+        # Right wing: 2035
+        m35_t = float(sc35.loc[idx_t, 'D_mean'])
+        lo35_t, hi35_t = float(sc35.loc[idx_t, 'D_min']), float(sc35.loc[idx_t, 'D_max'])
+        pts35 = sc_bw[(sc_bw.year == 2035) & np.isclose(sc_bw.target_TWh, t_val)]['D'].to_numpy()
+        e_right.barh(idx_t, m35_t, height=0.64, color=warm_ramp[idx_t], alpha=0.88, edgecolor='white', lw=0.35, zorder=2)
+        e_right.plot([lo35_t, hi35_t], [idx_t, idx_t], color=INK, lw=0.65, zorder=4)
+        e_right.scatter(pts35, idx_t + rng_e.uniform(-0.14, 0.14, len(pts35)), s=4.8,
+                        color='#6E1D15', edgecolor='white', lw=0.2, alpha=0.82, zorder=5)
+
+    # Interpolated horizontal benchmark markers across both wings
+    for y_bm, bm_lab, bm_col in [
+        (2.62, 'Fleet 162', C['fleet']),
+        (4.84, 'Central 475', '#116A5B'),
+        (5.78, 'High 694', MUTED),
     ]:
-        e.axvline(x_m, color=m_col, ls=':', lw=0.8, zorder=1)
-        e.text(x_m + 10.0, 0.565, m_lab, fontsize=7.0, color=m_col,
-               weight='bold' if x_m == 475.5 else 'normal', ha='left', va='top', linespacing=1.02)
+        e_left.axhline(y_bm, color=bm_col, ls='--', lw=0.72, zorder=3)
+        e_right.axhline(y_bm, color=bm_col, ls='--', lw=0.72, zorder=3)
+        e_left.text(0.018, y_bm, bm_lab, fontsize=7.0,
+                    weight='bold' if 'Central' in bm_lab else 'normal',
+                    color=bm_col, ha='right', va='center',
+                    bbox=dict(facecolor='white', edgecolor='none', alpha=0.92, pad=0.30), zorder=6)
+
+    drop28_sc = 100.0 * (sc28.loc[7, 'D_mean'] - sc28.loc[0, 'D_mean']) / sc28.loc[0, 'D_mean']
+    drop35_sc = 100.0 * (sc35.loc[7, 'D_mean'] - sc35.loc[0, 'D_mean']) / sc35.loc[0, 'D_mean']
+    e_left.text(float(sc28.loc[0, 'D_max']) + 0.012, 0.0, f"{sc28.loc[0, 'D_mean']:.2f}",
+                fontsize=7.0, weight='bold', color='#1D3B5A', ha='right', va='center')
+    e_left.text(float(sc28.loc[7, 'D_max']) + 0.012, 7.0, f"{sc28.loc[7, 'D_mean']:.2f} ({drop28_sc:.0f}%)",
+                fontsize=7.0, weight='bold', color='#1D3B5A', ha='right', va='center')
+
+    e_right.text(float(sc35.loc[0, 'D_max']) + 0.005, 0.0, f"{sc35.loc[0, 'D_mean']:.3f}",
+                 fontsize=7.0, weight='bold', color='#A63A2B', ha='left', va='center')
+    e_right.text(float(sc35.loc[7, 'D_max']) + 0.005, 7.0, f"{sc35.loc[7, 'D_mean']:.3f} ({drop35_sc:.0f}%)",
+                 fontsize=7.0, weight='bold', color='#8F281E', ha='left', va='center')
 
     sat35 = float(sup[sup.year == 2035]['saturation_pct'].mean())
-    e.text(0.03, 0.05, f'2035 joint vs superposition: {sat35:+.1f}%', transform=e.transAxes,
-           fontsize=7.0, color='#8F281E', weight='bold', ha='left', va='bottom',
-           bbox=dict(facecolor='white', edgecolor='none', alpha=0.82, pad=0.35))
-    e.set_xlim(0, 1030)
-    e.set_ylim(0.04, 0.59)
-    e.set_xlabel('Continental raw-biogas power input (TWh yr$^{-1}$)')
-    e.set_ylabel('Unit fossil displaced $D$\n(MWh per MWh)')
-    e.legend(loc='center right', bbox_to_anchor=(1.0, 0.50), fontsize=7.0, handlelength=1.1, labelspacing=0.16)
-    grid(e)
+    e_right.text(0.236, 4.65, f'Joint vs sum:\n{sat35:+.1f}%', fontsize=7.0, weight='bold',
+                 color='#116A5B', ha='right', va='bottom', linespacing=1.02,
+                 bbox=dict(facecolor='white', edgecolor='none', alpha=0.88, pad=0.25), zorder=6)
+
+    e_left.set_xlim(0.71, 0.0)
+    e_right.set_xlim(0.0, 0.240)
+    for ax_e in (e_left, e_right):
+        ax_e.set_ylim(7.58, -0.58)
+        grid(ax_e, 'x')
+    e_left.spines['left'].set_visible(False)
+    e_left.spines['right'].set_visible(True)
+    e_left.spines['right'].set_linewidth(0.55)
+    e_left.spines['right'].set_color(INK)
+    e_left.set_yticks([])
+    e_left.set_xticks([0.0, 0.25, 0.50], ['0', '0.25', '0.50'])
+
+    e_right.spines['left'].set_linewidth(0.55)
+    e_right.set_yticks([])
+    e_right.set_xticks([0.0, 0.10, 0.20], ['0', '0.10', '0.20'])
+
+    e_left.text(0.50, 1.03, '2028 (8 weathers)', transform=e_left.transAxes, fontsize=7.0, weight='bold', color='#1D3B5A', ha='center', va='bottom')
+    e_right.text(0.50, 1.03, '2035 (8 weathers)', transform=e_right.transAxes, fontsize=7.0, weight='bold', color='#8F281E', ha='center', va='bottom')
+
+    # Center spine scale labels (10 to 1,000 TWh yr^-1)
+    tier_labs = ['10', '50', '100', '200', '350', '500', '750', '1,000']
+    for idx_t, t_lb in enumerate(tier_labs):
+        e_left.text(-0.095, idx_t, t_lb, transform=e_left.get_yaxis_transform(),
+                    fontsize=7.0, weight='bold' if t_lb in ('350', '500') else 'normal',
+                    color=INK, ha='left' if False else 'center', va='center', clip_on=False)
+    # Place exact center-spine labels via figure-aligned axes transform between e_left and e_right
+    for txt_obj in list(e_left.texts):
+        if txt_obj.get_text() in tier_labs:
+            txt_obj.remove()
+    x_spine_rel = 1.0 + 0.5 * (143.5 - 128.5) / 34.5
+    e_left.text(x_spine_rel, 1.03, 'TWh/yr', transform=e_left.transAxes, fontsize=7.0, weight='bold', color=MUTED, ha='center', va='bottom', clip_on=False)
+    for idx_t, t_lb in enumerate(tier_labs):
+        e_left.text(x_spine_rel, idx_t, t_lb, transform=e_left.get_yaxis_transform(),
+                    fontsize=7.0, color=INK, ha='center', va='center', clip_on=False)
+    e_left.text(x_spine_rel, -0.19, 'Unit fossil fuel displaced $D$ (MWh per MWh raw biogas)',
+                transform=e_left.transAxes, fontsize=7.2, color=INK, ha='center', va='top', clip_on=False)
 
     # --- f (g_w): National supply weight shift across FoodWaste, Fleet & Central AD ---
     r35 = res[(res.scenario == 'Central') & (res.year == 2035)].set_index('country_code')
@@ -1216,8 +1306,9 @@ def fig3_spatial_scale():
     h.legend(loc='upper left', fontsize=7.0, handletextpad=0.2, labelspacing=0.14, frameon=True,
              facecolor='white', edgecolor='none', framealpha=0.86)
 
-    for axis_obj, ltr in zip([a, b, d_ax, e, g_w, g_2x2, h], 'abdefgh'):
+    for axis_obj, ltr in zip([a, b, d_ax, g_w, g_2x2, h], 'abdfgh'):
         label(f, axis_obj, ltr)
+    label(f, e_left, 'e', x_abs=93.5, y_abs=80.4)
     label(f, c, 'c', x_abs=130.5, y_abs=5.0)
     export(f, 'fig3_spatial_scale')
 
@@ -1235,9 +1326,10 @@ def fig4_boundaries():
     pc = ps[ps.tag == 'Central'].set_index('year').loc[YEARS]
 
     f = fig(198)
-    a = ax(f, 14, 6.5, 45, 31)
-    c = ax(f, 14, 50.5, 45, 29.5)
-    b_maps = [ax(f, 68 + 56 * (k % 2), 6.5 + 39.5 * (k // 2), 54, 37.5) for k in range(4)]
+    a = ax(f, 14.0, 6.5, 43.0, 31.0)
+    c = ax(f, 14.0, 50.5, 43.0, 29.5)
+    b_w, b_h = 56.8, 38.8
+    b_maps = [ax(f, 62.0 + 59.2 * (k % 2), 6.5 + 41.0 * (k // 2), b_w, b_h) for k in range(4)]
 
     d_ax = ax(f, 14, 103, 41, 34)
     e = ax(f, 77, 103, 36, 34)
@@ -1280,12 +1372,12 @@ def fig4_boundaries():
     c.text(29.0, 2.45, '25%, 2.5%', fontsize=7.0, va='center', ha='left')
     c.set_xlabel('Effective heat use (%)')
     c.set_ylabel('Methane intensity (%)')
-    cb_c = f.colorbar(im_c, cax=ax(f, 14, 89.8, 45, 2.0), orientation='horizontal')
+    cb_c = f.colorbar(im_c, cax=ax(f, 14.0, 89.8, 43.0, 2.0), orientation='horizontal')
     cb_c.set_ticks([-0.04, 0.0, 0.08, 0.16])
     cb_c.set_label('2035 net abatement (t/MWh)', fontsize=7.0)
     cb_c.ax.tick_params(labelsize=7.0)
 
-    # --- b: Enlarged 2x2 Europe-30 Map Quartet of national h* (2028-2035) ---
+    # --- b: Elongated 2x2 Europe-30 Map Quartet of national h* (2028-2035), right-aligned with f & h ---
     hb = [
         ('≤50%', '#116A5B'), ('50–100%', '#76C7B7'), ('100–135%', '#F0C689'),
         ('135–160%', '#E08660'), ('>160%', '#B03A2E'),
@@ -1300,17 +1392,17 @@ def fig4_boundaries():
             k_c = 'UK' if cnt == 'GB' else cnt
             bin_v = 1 + (hv > 50.0) + (hv > 100.0) + (hv > 135.0) + (hv > 160.0)
             cls[k_c] = float(bin_v)
-        countrymap(ax_m, cls, cmap=cm_b, norm=nm_b, extent='pan_europe')
+        countrymap(ax_m, cls, cmap=cm_b, norm=nm_b, extent='pan_europe', aspect=0.78, target_wh=b_w / b_h)
         (x0, x1), (y0, y1) = ax_m.get_xlim(), ax_m.get_ylim()
-        ax_m.text(x0 + 0.02 * (x1 - x0), y1 - 0.025 * (y1 - y0), f'{y} · {n_feas}/30 ≤ 100%',
+        ax_m.text(x0 + 0.018 * (x1 - x0), y1 - 0.025 * (y1 - y0), f'{y} · {n_feas}/30 ≤ 100%',
                   fontsize=7.0, weight='bold', va='top', ha='left', zorder=6,
                   bbox=dict(facecolor='white', edgecolor='none', alpha=0.90, pad=0.6))
         if y == 2035:
             for c_k, lon_k, lat_k, off_k in [
-                ('FR', 2.4, 46.6, (-8.0, 45.2)),
-                ('DE', 10.3, 51.1, (1.5, 57.5)),
-                ('PL', 19.3, 52.1, (29.5, 55.2)),
-                ('IT', 12.6, 42.6, (21.5, 40.0)),
+                ('FR', 2.4, 46.6, (-8.8, 45.2)),
+                ('DE', 10.3, 51.1, (1.2, 57.5)),
+                ('PL', 19.3, 52.1, (28.0, 55.5)),
+                ('IT', 12.6, 42.6, (22.0, 40.0)),
             ]:
                 if c_k in t:
                     ax_m.annotate(f'{c_k} {t[c_k]:.0f}%', xy=laea(lon_k, lat_k), xytext=laea(*off_k),
@@ -1318,7 +1410,7 @@ def fig4_boundaries():
                                   bbox=dict(facecolor='white', edgecolor='none', alpha=0.88, pad=0.35),
                                   arrowprops=dict(arrowstyle='-', lw=0.55, color=INK), zorder=6)
 
-    lg_b = ax(f, 68, 85.2, 110, 6.5)
+    lg_b = ax(f, 62.0, 86.8, 116.0, 6.5)
     lg_b.axis('off')
     lg_b.legend(
         handles=[Patch(facecolor=col, edgecolor='#64748B', lw=0.35, label=lab_h) for lab_h, col in hb],
