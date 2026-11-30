@@ -451,11 +451,11 @@ The authors declare no competing financial or non-financial interests.
 \begin{{figure}}[!p]\centering
 \includegraphics[width=\textwidth]{{figED2_weather_methane.pdf}}
 \caption{{\textbf{{Weather-year consistency, methane-loss sensitivity and zero-crossing timing for Europe-30 Central biomethane power.}}
-\textbf{{a}}, Heatmap of Central incremental fossil-fuel displacement ($D$, MWh per MWh raw biogas) across 36 weather years and four horizons.
-\textbf{{b}}, Energy-stage net abatement trajectories ($h=0$, GWP$_{{100}}$) across 1.0\%, 2.5\% and 4.2\% supply-chain methane loss rates (36-weather means and ranges).
-\textbf{{c}}, Energy-stage net abatement under 100-year (GWP$_{{100}}=27.0$) versus 20-year (GWP$_{{20}}=79.7$) biogenic methane warming potentials at 2.5\% loss.
-\textbf{{d}}, Pooled ($r=-0.94$) and within-year ($r=-0.18$) correlation between counterfactual 46-zone renewable curtailment share and $D$ across 144 Central horizon-weather runs.
-\textbf{{e}}, Shift in energy-stage zero-crossing year relative to the Central {zc_yr:.1f} baseline across GWP$_{{20}}$, 4.2\% methane loss, the existing biogas fleet, municipal food waste, 25\% boiler heat recovery and 1.0\% methane loss.}}\label{{fig:ed2}}\end{{figure}}
+\textbf{{a}}, Matrix of Central incremental fossil-fuel displacement ($D$, MWh per MWh raw biogas) across four horizons and 36 weather realizations (inverted triangles mark the eight stratified weather years), paired on the right with horizon means ({c28.D_mean:.3f} to {c35.D_mean:.3f}), interquartile boxes and full weather spans.
+\textbf{{b}}, Energy-stage net abatement trajectories ($h=0$, GWP$_{{100}}$) across 1.0\%, 2.5\% and 4.2\% supply-chain methane loss rates (curves show 36-weather means; inner and outer bands show interquartile and full weather ranges; hollow markers indicate zero-crossing years and right-hand counts list negative weather years in 2035).
+\textbf{{c}}, Paired 36-weather distributions and mean trajectories of energy-stage net abatement under 100-year (GWP$_{{100}}=27.0$) versus 20-year (GWP$_{{20}}=79.7$) biogenic methane warming potentials at 2.5\% loss.
+\textbf{{d}}, Pooled ($r=-0.94$, dashed line) and within-horizon ($r=-0.18$, solid segments and 1.65 standard-deviation covariance ellipses; diamonds mark horizon means) relationships between counterfactual 46-zone renewable curtailment share and $D$ across 144 Central horizon-weather runs.
+\textbf{{e}}, Shift in energy-stage zero-crossing horizon relative to the Central {zc_yr:.1f} baseline (bars show mean crossing shifts; boxes and whiskers show 36-weather interquartile and full spans) across GWP$_{{20}}$, 4.2\% methane loss, combined anaerobic digestion and Bio-SNG, the existing biogas fleet, municipal food waste, 25\% boiler heat recovery and 1.0\% methane loss.}}\label{{fig:ed2}}\end{{figure}}
 
 \begin{{figure}}[!p]\centering
 \includegraphics[width=\textwidth]{{figED3_flexible_reserve.pdf}}
@@ -469,9 +469,9 @@ The authors declare no competing financial or non-financial interests.
 \begin{{figure}}[!p]\centering
 \includegraphics[width=\textwidth]{{figED4_temporal_prices.pdf}}
 \caption{{\textbf{{Seasonal renewable curtailment expansion and 46-zone wholesale price divergence.}}
-\textbf{{a--d}}, Mean 46-zone counterfactual curtailed wind and solar generation (GW) by calendar month and hour across 2028 (\textbf{{a}}), 2030 (\textbf{{b}}), 2033 (\textbf{{c}}) and 2035 (\textbf{{d}}).
-\textbf{{e}}, Share of hourly Central biogas electricity falling within four counterfactual nodal price bands ($<$1, 1--30, 30 EUR per MWh to gas cost, and at or above gas dispatch cost) from 2028 to 2035.
-\textbf{{f}}, Diverging trajectories of gas combined-cycle marginal dispatch cost (89.7 to 157.7 EUR per MWh$_e$) and generation-weighted median wholesale electricity price (83.5 to 54.5 EUR per MWh).}}\label{{fig:ed4}}\end{{figure}}
+\textbf{{a--d}}, Mean 46-zone counterfactual curtailed wind and solar generation (GW, nonlinear colour scale and iso-curtailment contours) by calendar month and hour across 2028 (\textbf{{a}}, 42 TWh yr$^{{-1}}$, 2.6\% of VRE), 2030 (\textbf{{b}}, 108 TWh yr$^{{-1}}$, 5.0\%), 2033 (\textbf{{c}}, 192 TWh yr$^{{-1}}$, 6.8\%) and 2035 (\textbf{{d}}, 249 TWh yr$^{{-1}}$, 7.5\%), with top diurnal profiles showing annual mean (solid) and April peak (dashed) hourly curtailment.
+\textbf{{e}}, Merit-order regime transition of hourly Central biogas electricity across four counterfactual nodal price bands ($<$1, 1--30, 30 EUR per MWh to gas cost, and at or above gas dispatch cost) from 2028 to 2035 (84.1\% cleared below gas dispatch cost in 2035).
+\textbf{{f}}, Diverging trajectories of gas combined-cycle marginal dispatch cost (89.7 to 157.7 EUR per MWh$_e$) and generation-weighted nodal wholesale electricity prices (median 83.5 to 54.5 EUR per MWh, interquartile P25--P75 and decile P10--P90 bands; $-$103.2 EUR per MWh median gap in 2035).}}\label{{fig:ed4}}\end{{figure}}
 
 \begin{{figure}}[!p]\centering
 \includegraphics[width=\textwidth]{{figED5_factorial.pdf}}

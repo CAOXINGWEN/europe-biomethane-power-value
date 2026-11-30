@@ -12,9 +12,10 @@ import numpy as np
 import pandas as pd
 from scipy.stats import gaussian_kde
 from scipy.interpolate import PchipInterpolator
+from scipy.ndimage import zoom
 from matplotlib import colors
 from matplotlib.ticker import FuncFormatter, LogLocator, NullFormatter
-from matplotlib.patches import Rectangle, FancyArrowPatch, Patch
+from matplotlib.patches import Rectangle, FancyArrowPatch, Patch, Ellipse, Polygon
 from style_v19_en import (
     plt, fig, ax, label, grid, yearaxis, band, textheat, repel, laea,
     countrymap, export, read, read_json, C, YC, YC_WARM, SEQ, BLUE, WARM, DIV,
@@ -207,95 +208,246 @@ def ed1_system_resources():
 def ed2_weather_methane():
     pbw = read('portfolios_by_weather')
     cf = read('counterfactual_46zones')
-    ctrl = read('controls_by_weather')
 
     dc = pbw[pbw.tag == 'Central'].copy()
-    f = fig(186)
-    a = ax(f, 10, 10, 68, 152)
-    b = ax(f, 104, 10, 72, 34)
-    c = ax(f, 104, 58, 72, 34)
-    d_ax = ax(f, 104, 106, 72, 32)
-    e = ax(f, 104, 150, 72, 26)
+    f = fig(188)
+    a = ax(f, 13.5, 9.0, 125.0, 36.0)
+    b = ax(f, 13.5, 70.5, 73.5, 45.5)
+    c = ax(f, 105.5, 70.5, 73.0, 45.5)
+    d_ax = ax(f, 13.5, 133.5, 69.0, 45.5)
+    e = ax(f, 105.5, 133.5, 73.0, 45.5)
 
-    mat = dc.pivot(index='weather', columns='year', values='D')
-    im = a.imshow(mat, cmap=BLUE, aspect='auto', vmin=0, vmax=max(0.55, float(mat.max().max())))
-    a.set_xticks(range(4), mat.columns.astype(str))
-    a.set_yticks(range(0, 36, 2), [f'{w:02}' for w in mat.index[::2]])
-    a.set_ylabel('Weather identifier (01–36)')
-    a.set_xlabel('Target year')
-    a.tick_params(length=0)
-    cb = f.colorbar(im, cax=ax(f, 10, 173, 68, 2.5), orientation='horizontal')
-    cb.set_label('Fossil fuel displaced (MWh/MWh)', fontsize=7.0)
+    # --- a: 4-horizon x 36-weather ensemble matrix + docked horizon distribution strip ---
+    mat = dc.pivot(index='year', columns='weather', values='D').loc[YEARS]
+    im = a.pcolormesh(
+        np.arange(37), np.arange(5), mat.to_numpy(),
+        cmap=BLUE, vmin=0.05, vmax=0.52, edgecolors='white', linewidth=0.45
+    )
+    a.set_xlim(0, 36)
+    a.set_ylim(4, 0)
+    a.set_yticks([0.5, 1.5, 2.5, 3.5], [str(y) for y in YEARS])
+    a.set_xticks(np.arange(0, 36, 2) + 0.5, [f'{w:02d}' for w in range(1, 37, 2)])
+    a.set_ylabel('Target year')
+    a.set_xlabel('Weather identifier (01–36; ▼ = 8-weather stratified subset)')
+    a.tick_params(length=1.8, pad=1.8)
+    for sp in ('top', 'right', 'left', 'bottom'):
+        a.spines[sp].set_visible(False)
+    strat_w = [3, 6, 9, 11, 20, 23, 28, 33]
+    a.scatter([w - 0.5 for w in strat_w], [-0.14] * len(strat_w), marker='v', s=11,
+              color=INK, lw=0, clip_on=False, zorder=5)
+    cb = f.colorbar(im, cax=ax(f, 13.5, 56.0, 125.0, 2.3), orientation='horizontal')
+    cb.set_label('Incremental fossil-fuel displacement D (MWh per MWh raw biogas)', fontsize=7.0)
     cb.ax.tick_params(labelsize=7.0)
 
-    for leak, ls, col in [(0.010, '-', C['teal']), (0.025, '--', C['blue']), (0.042, ':', C['red'])]:
-        dc[f'net_{leak}'] = dc['avoided_GWP100'] - leak * RHO * GWP100_BIO
-        band(b, dc, f'net_{leak}', col, f'{leak*100:g}%', ls=ls)
-    b.axhline(0, color=GREY, lw=0.6)
-    b.set_ylabel('Net abatement\n(t CO$_2$e/MWh)')
+    a_sum = a.inset_axes([1.032, 0.0, 0.312, 1.0])
+    a_sum.set_facecolor('#F8FAFC')
+    for sp in ('top', 'right'):
+        a_sum.spines[sp].set_visible(False)
+    a_sum.spines['left'].set_color(GREY)
+    a_sum.spines['left'].set_linewidth(0.5)
+    a_sum.spines['bottom'].set_linewidth(0.5)
+    a_sum.axhspan(0, 1, facecolor='#EEF3F8', alpha=0.55, zorder=0)
+    a_sum.axhspan(2, 3, facecolor='#EEF3F8', alpha=0.55, zorder=0)
+    a_sum.grid(axis='x', color=GRID, lw=0.45, zorder=0)
+    for ri, y in enumerate(YEARS):
+        vals_r = mat.loc[y].to_numpy()
+        q25_r, q75_r = np.percentile(vals_r, [25, 75])
+        mu_r = float(vals_r.mean())
+        col_r = YC[y]
+        a_sum.plot([vals_r.min(), vals_r.max()], [ri + 0.5, ri + 0.5], color=col_r, lw=0.95, zorder=2)
+        a_sum.plot([vals_r.min(), vals_r.min()], [ri + 0.36, ri + 0.64], color=col_r, lw=0.75, zorder=2)
+        a_sum.plot([vals_r.max(), vals_r.max()], [ri + 0.36, ri + 0.64], color=col_r, lw=0.75, zorder=2)
+        a_sum.barh(ri + 0.5, q75_r - q25_r, left=q25_r, height=0.40, color=col_r, alpha=0.38,
+                   edgecolor=col_r, lw=0.7, zorder=3)
+        jit_r = ri + 0.5 + np.linspace(-0.14, 0.14, len(vals_r))
+        a_sum.scatter(np.sort(vals_r), jit_r, s=5.0, color=col_r, alpha=0.50, lw=0, zorder=3)
+        a_sum.plot([mu_r, mu_r], [ri + 0.25, ri + 0.75], color=INK, lw=1.25, zorder=4)
+        a_sum.text(vals_r.max() + 0.018, ri + 0.5, f'{mu_r:.3f}', fontsize=7.0, weight='bold',
+                   va='center', ha='left', color=INK, zorder=5)
+    a_sum.set_ylim(4, 0)
+    a_sum.set_xlim(0.04, 0.67)
+    a_sum.set_yticks([])
+    a_sum.set_xticks([0.1, 0.3, 0.5])
+    a_sum.tick_params(labelsize=7.0, length=1.8, pad=1.6)
+    a_sum.set_xlabel('36w mean & span', fontsize=7.0)
+
+    # --- b: Supply-chain methane-loss sensitivity (1.0%, 2.5%, 4.2%, GWP100) ---
+    b.axhspan(-0.072, 0.0, facecolor='#FBEAE7', alpha=0.42, zorder=0)
+    b.axhline(0, color=INK, lw=0.75, zorder=2)
+    xf_b = np.linspace(2028.0, 2035.0, 140)
+    leak_specs = [
+        (0.010, '-', 'o', C['teal'], '1.0% loss'),
+        (0.025, '--', 's', C['blue'], '2.5% loss'),
+        (0.042, '-.', '^', C['power'], '4.2% loss'),
+    ]
+    for leak, ls, mk, col, lab_l in leak_specs:
+        col_k = f'net_{leak}'
+        dc[col_k] = dc['avoided_GWP100'] - leak * RHO * GWP100_BIO
+        grp_b = dc.groupby('year')[col_k]
+        mu_y = grp_b.mean().loc[YEARS].to_numpy()
+        lo_y = grp_b.min().loc[YEARS].to_numpy()
+        hi_y = grp_b.max().loc[YEARS].to_numpy()
+        q25_y = grp_b.quantile(0.25).loc[YEARS].to_numpy()
+        q75_y = grp_b.quantile(0.75).loc[YEARS].to_numpy()
+        b.fill_between(xf_b, PchipInterpolator(YEARS, lo_y)(xf_b), PchipInterpolator(YEARS, hi_y)(xf_b),
+                       color=col, alpha=0.10, lw=0, zorder=1)
+        b.fill_between(xf_b, PchipInterpolator(YEARS, q25_y)(xf_b), PchipInterpolator(YEARS, q75_y)(xf_b),
+                       color=col, alpha=0.24, lw=0, zorder=2)
+        b.plot(xf_b, PchipInterpolator(YEARS, mu_y)(xf_b), color=col, ls=ls, lw=1.35, label=lab_l, zorder=4)
+        b.scatter(YEARS, mu_y, marker=mk, s=16, facecolor=col, edgecolor='white', lw=0.45, zorder=5)
+        neg35 = int((dc[(dc.year == 2035)][col_k] < 0).sum())
+        b.text(2035.22, mu_y[-1], f'{neg35}/36', fontsize=7.0, va='center', ha='left', color=col, weight='bold')
+
+    for x_zc, col_zc, ty_zc, va_zc in [(2029.76, C['power'], -0.025, 'top'), (2033.10, C['blue'], 0.009, 'bottom')]:
+        b.scatter([x_zc], [0.0], s=22, facecolor='white', edgecolor=col_zc, lw=1.15, zorder=6)
+        b.plot([x_zc, x_zc], [0.0, ty_zc * 0.80], color=col_zc, ls=':', lw=0.75, zorder=3)
+        b.text(x_zc, ty_zc, f'{x_zc:.1f}', fontsize=7.0, ha='center', va=va_zc, color=col_zc, weight='bold',
+               bbox=dict(boxstyle='round,pad=0.08', facecolor='white', edgecolor='none', alpha=0.86))
+    b.text(2028.05, -0.064, 'Net warming (< 0)', fontsize=7.0, color=C['power'], va='bottom', ha='left')
+    b.set_xlim(2027.7, 2036.55)
+    b.set_ylim(-0.070, 0.132)
+    b.set_yticks([-0.05, 0.00, 0.05, 0.10])
+    b.set_ylabel('Net abatement\n(t CO$_2$e per MWh raw)')
     yearaxis(b, short=True)
-    b.legend(ncol=3, fontsize=7.0, columnspacing=0.7, loc='upper right')
+    b.legend(ncol=3, fontsize=7.0, columnspacing=0.65, handlelength=1.25, loc='upper right')
     grid(b)
 
-    for key, col, lab in [('net_site_GWP100_25', C['blue'], 'GWP$_{100}$'), ('net_site_GWP20_25', C['red'], 'GWP$_{20}$')]:
-        band(c, dc, key, col, lab)
-    c.axhline(0, color=GREY, lw=0.6)
-    yearaxis(c, short=True)
-    c.set_ylabel('Net abatement\n(t CO$_2$e/MWh)')
-    c.legend(fontsize=7.0, ncol=2, loc='upper right')
+    # --- c: Warming-horizon comparison (GWP100 vs GWP20 at 2.5% methane loss) ---
+    c.axhspan(-0.134, 0.0, facecolor='#FBEAE7', alpha=0.42, zorder=0)
+    c.axhline(0, color=INK, lw=0.75, zorder=2)
+    xc_idx = np.arange(4, dtype=float)
+    m100 = [float(dc[dc.year == y]['net_site_GWP100_25'].mean()) for y in YEARS]
+    m20 = [float(dc[dc.year == y]['net_site_GWP20_25'].mean()) for y in YEARS]
+    xf_c = np.linspace(0.0, 3.0, 120)
+    c.fill_between(xf_c, PchipInterpolator(xc_idx, m20)(xf_c), PchipInterpolator(xc_idx, m100)(xf_c),
+                    color='#E8C5BE', alpha=0.26, lw=0, zorder=1)
+    c.plot(xf_c, PchipInterpolator(xc_idx, m100)(xf_c), color=C['blue'], lw=1.2, ls='-', zorder=3)
+    c.plot(xf_c, PchipInterpolator(xc_idx, m20)(xf_c), color=C['power'], lw=1.2, ls='--', zorder=3)
+    for i_c, y in enumerate(YEARS):
+        sub_c = dc[dc.year == y]
+        for dx_c, key_c, col_c in [(-0.15, 'net_site_GWP100_25', C['blue']), (0.15, 'net_site_GWP20_25', C['power'])]:
+            arr_c = sub_c[key_c].to_numpy()
+            pos_c = i_c + dx_c
+            c.boxplot([arr_c], positions=[pos_c], widths=0.22, patch_artist=True, showfliers=False,
+                      boxprops={'facecolor': col_c, 'alpha': 0.34, 'edgecolor': col_c, 'lw': 0.7},
+                      medianprops={'color': INK, 'lw': 1.05}, whiskerprops={'color': col_c, 'lw': 0.65},
+                      capprops={'color': col_c, 'lw': 0.65}, zorder=4)
+            c.scatter(pos_c + np.linspace(-0.055, 0.055, len(arr_c)), np.sort(arr_c),
+                      s=5.5, color=col_c, alpha=0.62, lw=0, zorder=5)
+    c.annotate('', xy=(3.0, m20[-1]), xytext=(3.0, m100[-1]),
+               arrowprops=dict(arrowstyle='<->', lw=0.8, color=MUTED), zorder=6)
+    c.text(2.90, 0.5 * (m100[-1] + m20[-1]), f'{m20[-1] - m100[-1]:.2f}', fontsize=7.0,
+           ha='right', va='center', color=MUTED, weight='bold',
+           bbox=dict(boxstyle='round,pad=0.10', facecolor='white', edgecolor='none', alpha=0.80))
+    c.text(0.15, -0.042, '16/36 < 0', fontsize=7.0, ha='center', va='top', color=C['power'], weight='bold')
+    c.text(0.04, -0.126, '36/36 < 0 from 2030 (GWP$_{20}$)', fontsize=7.0, ha='left', va='bottom', color=C['power'])
+    c.set_xticks(xc_idx, ["'28", "'30", "'33", "'35"])
+    c.set_xlim(-0.46, 3.44)
+    c.set_ylim(-0.134, 0.108)
+    c.set_xlabel('Target year')
+    c.set_ylabel('Net abatement\n(t CO$_2$e per MWh raw)')
+    c.legend(handles=[
+        Patch(facecolor=C['blue'], alpha=0.55, edgecolor=C['blue'], label='GWP$_{100}$ (27.0)'),
+        Patch(facecolor=C['power'], alpha=0.55, edgecolor=C['power'], label='GWP$_{20}$ (79.7)'),
+    ], fontsize=7.0, ncol=2, loc='upper right', handlelength=0.95, columnspacing=0.7)
     grid(c)
 
+    # --- d: Pooled vs within-horizon curtailment-displacement phase plane (n = 144) ---
     z = dc.merge(cf[['year', 'weather', 'curtail_rate']], on=['year', 'weather'])
-    for y in YEARS:
-        gy = z[z.year == y]
-        d_ax.scatter(gy.curtail_rate * 100.0, gy.D, s=9, color=YC_WARM[y], label=str(y), lw=0)
     r_pool = float(np.corrcoef(z.curtail_rate, z.D)[0, 1])
     zm = z.assign(cd=z.curtail_rate - z.groupby('year').curtail_rate.transform('mean'),
                   dd=z.D - z.groupby('year').D.transform('mean'))
     r_in = float(np.corrcoef(zm.cd, zm.dd)[0, 1])
     k_fit = np.polyfit(z.curtail_rate * 100.0, z.D, 1)
-    xx_f = np.linspace(float(z.curtail_rate.min() * 100), float(z.curtail_rate.max() * 100), 50)
-    d_ax.plot(xx_f, np.polyval(k_fit, xx_f), color=INK, lw=0.8, ls='--')
-    d_ax.text(0.97, 0.94, f'pooled r = {r_pool:.2f}\nwithin-yr r = {r_in:.2f}', transform=d_ax.transAxes,
-              ha='right', va='top', fontsize=7.0, color=MUTED)
-    d_ax.set_xlabel('Counterfactual curtailment (%)')
-    d_ax.set_ylabel('Displacement\n(MWh/MWh)')
-    d_ax.legend(ncol=2, fontsize=7.0, loc='lower left', columnspacing=0.4, handletextpad=0.1)
+    xx_f = np.linspace(float(z.curtail_rate.min() * 100) - 0.15, float(z.curtail_rate.max() * 100) + 0.15, 60)
+    d_ax.plot(xx_f, np.polyval(k_fit, xx_f), color=INK, lw=0.95, ls='--', zorder=2)
+
+    lbl_off_d = {2028: (0.52, 0.026, 'left'), 2030: (0.92, 0.042, 'left'),
+                 2033: (1.58, 0.045, 'left'), 2035: (-1.38, -0.022, 'right')}
+    for y in YEARS:
+        gy = z[z.year == y]
+        xv_d = gy.curtail_rate.to_numpy() * 100.0
+        yv_d = gy.D.to_numpy()
+        col_d = YC_WARM[y]
+        cov_d = np.cov(xv_d, yv_d)
+        vals_e, vecs_e = np.linalg.eigh(cov_d)
+        ord_e = vals_e.argsort()[::-1]
+        vals_e, vecs_e = vals_e[ord_e], vecs_e[:, ord_e]
+        ang_d = float(np.degrees(np.arctan2(*vecs_e[:, 0][::-1])))
+        w_e, h_e = 2.0 * 1.65 * np.sqrt(np.maximum(vals_e, 1e-9))
+        d_ax.add_patch(Ellipse((xv_d.mean(), yv_d.mean()), w_e, h_e, angle=ang_d,
+                               facecolor=col_d, alpha=0.13, edgecolor=col_d, lw=0.7, ls=':', zorder=1))
+        d_ax.scatter(xv_d, yv_d, s=11, color=col_d, edgecolor='white', lw=0.25, alpha=0.86, zorder=3)
+        kw_y = np.polyfit(xv_d, yv_d, 1)
+        xs_y = np.array([xv_d.min(), xv_d.max()])
+        d_ax.plot(xs_y, np.polyval(kw_y, xs_y), color=col_d, lw=1.3, zorder=4)
+        d_ax.scatter([xv_d.mean()], [yv_d.mean()], marker='D', s=24, facecolor=col_d, edgecolor=INK, lw=0.65, zorder=5)
+        dx_l, dy_l, ha_l = lbl_off_d[y]
+        d_ax.text(xv_d.mean() + dx_l, yv_d.mean() + dy_l, str(y), fontsize=7.0, weight='bold',
+                  color=col_d, ha=ha_l, va='center')
+
+    d_ax.text(0.04, 0.06, f'Pooled r = {r_pool:.2f}\nWithin-yr r = {r_in:.2f}', transform=d_ax.transAxes,
+              ha='left', va='bottom', fontsize=7.0, color=INK,
+              bbox=dict(boxstyle='round,pad=0.24', facecolor='#F8FAFC', edgecolor=GRID, lw=0.6))
+    d_ax.set_xlim(1.55, 9.85)
+    d_ax.set_ylim(0.035, 0.545)
+    d_ax.set_xlabel('Counterfactual VRE curtailment (%)')
+    d_ax.set_ylabel('Displacement D\n(MWh per MWh raw)')
     grid(d_ax)
 
-    # e: Crossing-year sensitivity bars across variants
-    def _cross_yr(series_by_yr):
-        ys_v = [float(series_by_yr[y]) for y in YEARS]
-        if ys_v[0] <= 0: return 2027.4
-        if ys_v[-1] > 0: return 2036.8
-        for i in range(3):
-            if ys_v[i] > 0 >= ys_v[i + 1]:
-                return YEARS[i] + ys_v[i] / (ys_v[i] - ys_v[i + 1]) * (YEARS[i + 1] - YEARS[i])
-        return 2036.8
+    # --- e: Zero-crossing horizon shift & 36-weather ensemble across 7 variants (zero lollipops) ---
+    def _cross_vec(ys_v):
+        if ys_v[0] <= 0:
+            return 2027.4
+        if ys_v[-1] > 0:
+            return 2036.6
+        for idx_y in range(3):
+            if ys_v[idx_y] > 0 >= ys_v[idx_y + 1]:
+                return YEARS[idx_y] + ys_v[idx_y] / (ys_v[idx_y] - ys_v[idx_y + 1]) * (YEARS[idx_y + 1] - YEARS[idx_y])
+        return 2036.6
 
-    av_m = dc.groupby('year')['avoided_GWP100'].mean()
-    av20_m = dc.groupby('year')['avoided_GWP20'].mean()
-    base_yr = _cross_yr(av_m - 0.025 * RHO * GWP100_BIO)
+    def _variant_stats(df_sub, col_v, off_v):
+        piv_v = df_sub.pivot(index='weather', columns='year', values=col_v).loc[:, YEARS] + off_v
+        w_c = np.array([_cross_vec(piv_v.loc[w].to_numpy()) for w in piv_v.index])
+        m_c = _cross_vec(piv_v.mean(axis=0).to_numpy())
+        return m_c, w_c
+
     heat_c = 0.488 * 0.243023076 / 0.90
-    fw_av = pbw[pbw.tag == 'Legacy15_FoodWaste'].groupby('year')['avoided_GWP100'].mean()
-    fl_av = pbw[pbw.tag == 'Fleet'].groupby('year')['avoided_GWP100'].mean()
-    variants_e = [
-        ('1.0% methane', _cross_yr(av_m - 0.010 * RHO * GWP100_BIO)),
-        ('Heat h = 25%', _cross_yr(av_m + 0.25 * heat_c - 0.025 * RHO * GWP100_BIO)),
-        ('Food waste (7.3)', _cross_yr(fw_av - 0.025 * RHO * GWP100_BIO)),
-        ('Biogas fleet', _cross_yr(fl_av - 0.025 * RHO * GWP100_BIO)),
-        ('4.2% methane', _cross_yr(av_m - 0.042 * RHO * GWP100_BIO)),
-        ('GWP20 (2.5%)', _cross_yr(av20_m - 0.025 * RHO * GWP20_BIO)),
+    base_yr, _ = _variant_stats(dc, 'avoided_GWP100', -0.025 * RHO * GWP100_BIO)
+    spec_e = [
+        ('GWP$_{20}$ (2.5%)', dc, 'avoided_GWP20', -0.025 * RHO * GWP20_BIO),
+        ('4.2% CH$_4$ loss', dc, 'avoided_GWP100', -0.042 * RHO * GWP100_BIO),
+        ('AD + Bio-SNG', pbw[pbw.tag == 'AllBioSNG'], 'avoided_GWP100', -0.025 * RHO * GWP100_BIO),
+        ('Biogas fleet', pbw[pbw.tag == 'Fleet'], 'avoided_GWP100', -0.025 * RHO * GWP100_BIO),
+        ('Food waste (7.3)', pbw[pbw.tag == 'Legacy15_FoodWaste'], 'avoided_GWP100', -0.025 * RHO * GWP100_BIO),
+        ('Heat h = 25%', dc, 'avoided_GWP100', 0.25 * heat_c - 0.025 * RHO * GWP100_BIO),
+        ('1.0% CH$_4$ loss', dc, 'avoided_GWP100', -0.010 * RHO * GWP100_BIO),
     ]
-    e.axvline(base_yr, color=INK, lw=0.85)
-    for i, (vlab, xv) in enumerate(variants_e):
-        lo, hi = sorted([base_yr, xv])
-        col_cs = C['teal'] if xv > base_yr + 0.05 else (C['power'] if xv < base_yr - 0.05 else C['grey'])
-        e.barh(i, max(hi - lo, 0.14), left=lo if hi - lo > 0.14 else base_yr - 0.07, height=0.56, color=col_cs)
-    e.set_yticks(range(len(variants_e)), [x[0] for x in variants_e])
-    e.set_xlim(2027.2, 2037.2)
-    e.set_xticks([2028, 2030, 2033, 2035, 2037], ['2028', '2030', '2033', '2035', '>2035'])
-    e.set_xlabel(f'Year net abatement < 0 (line: Central {base_yr:.1f})')
+    e.axvspan(2026.8, base_yr, facecolor='#FBEAE7', alpha=0.28, zorder=0)
+    e.axvspan(base_yr, 2036.85, facecolor='#E6F4F1', alpha=0.25, zorder=0)
+    e.axvspan(2036.85, 2039.25, facecolor='#F8FAFC', alpha=0.95, zorder=0)
+    e.axvline(base_yr, color=INK, lw=0.95, zorder=4)
+    e.axvline(2036.85, color=GRID, lw=0.6, zorder=2)
+    for i_e, (vlab, df_sub, col_v, off_v) in enumerate(spec_e):
+        m_c, w_c = _variant_stats(df_sub, col_v, off_v)
+        col_cs = C['power'] if m_c < base_yr - 0.05 else C['teal']
+        lo_b, hi_b = sorted([base_yr, m_c])
+        e.barh(i_e, hi_b - lo_b, left=lo_b, height=0.56, facecolor=col_cs, alpha=0.26,
+               edgecolor=col_cs, lw=0.65, zorder=2)
+        q25_e, q75_e = np.percentile(w_c, [25, 75])
+        if w_c.max() - w_c.min() > 0.05:
+            e.plot([w_c.min(), w_c.max()], [i_e, i_e], color=col_cs, lw=0.85, zorder=3)
+            e.barh(i_e, max(q75_e - q25_e, 0.16), left=q25_e, height=0.24, color=col_cs, alpha=0.92, zorder=4)
+        else:
+            e.barh(i_e, 0.22, left=m_c - 0.11, height=0.38, color=col_cs, alpha=0.95, zorder=4)
+        txt_v = '<2028' if m_c <= 2027.5 else ('>2035' if m_c >= 2036.4 else f'{m_c:.1f}')
+        e.text(2039.02, i_e, txt_v, fontsize=7.0, va='center', ha='right', color=col_cs, weight='bold', zorder=5)
+
+    e.set_yticks(range(len(spec_e)), [x[0] for x in spec_e])
+    e.invert_yaxis()
+    e.set_xlim(2027.0, 2039.25)
+    e.set_xticks([2028, 2030, 2033.1, 2035, 2036.6], ['2028', '2030', '33.1', '2035', '>35'])
+    e.set_xlabel(f'Zero-crossing horizon (spine: Central {base_yr:.1f})')
     grid(e, 'x')
 
     finish(f, [a, b, c, d_ax, e], 'figED2_weather_methane')
@@ -459,57 +611,187 @@ def ed3_flexible_reserve():
 
 def ed4_temporal_prices():
     d = read('month_hour_46zones')
+    cf = read('counterfactual_46zones')
     pdc = read('nodal_pdc_summary').set_index('year')
-    f = fig(188)
-    axes = []
+    pr = read('eraa_dispatch_costs').set_index('year')
+
+    f = fig(176)
+    curt_cmap = colors.LinearSegmentedColormap.from_list(
+        'curt_ocean_v19', ['#F7FBF9', '#D3EEE4', '#76C8B2', '#2B8CBE', '#084081']
+    )
     vmax = float(d.curtail_GW.max())
+    norm_c = colors.PowerNorm(gamma=0.65, vmin=0.0, vmax=vmax)
+    x_cols = [12.5, 55.2, 97.9, 140.6]
+    hm_axes = []
+    xg = np.linspace(0.0, 23.0, 24 * 6)
+    yg = np.linspace(0.0, 11.0, 12 * 6)
+    hrs = np.arange(24, dtype=float)
+
     for i, y in enumerate(YEARS):
-        a = ax(f, 11 + (i % 2) * 88, 9 + (i // 2) * 53, 79, 37)
-        axes.append(a)
+        a_hm = ax(f, x_cols[i], 28.0, 37.8, 41.5)
+        hm_axes.append(a_hm)
         m = d[d.year == y].pivot(index='month', columns='hour', values='curtail_GW')
-        im = a.imshow(m, origin='lower', aspect='auto', cmap=SEQ, vmin=0, vmax=vmax)
-        a.set_xticks([0, 6, 12, 18, 23])
-        a.set_yticks([0, 3, 6, 9, 11], ['Jan', 'Apr', 'Jul', 'Oct', 'Dec'])
-        a.set_xlabel('Hour of day')
-        a.set_ylabel(str(y))
-    cb = f.colorbar(im, cax=ax(f, 11, 110, 167, 2.5), orientation='horizontal')
-    cb.set_label('Mean 46-zone curtailed wind and solar (GW)', fontsize=7.0)
+        z_up = np.clip(zoom(m.to_numpy(dtype=float), 6, order=1), 0.0, vmax)
+        a_hm.pcolormesh(xg, yg, z_up, cmap=curt_cmap, norm=norm_c, shading='gouraud', rasterized=True)
+        cs_lv = [lv for lv in (22.0, 45.0, 72.0, 100.0) if z_up.max() > lv + 4.0]
+        mid_col = z_up[:, z_up.shape[1] // 2]
+        for lv in cs_lv:
+            c_lv = '#164A6B' if lv < 55 else 'white'
+            cs1 = a_hm.contour(xg, yg, z_up, levels=[lv], colors=[c_lv], linewidths=0.55, alpha=0.88)
+            abv = np.where(mid_col >= lv)[0]
+            if len(abv) > 2:
+                y_top_lv = float(yg[abv[-1]])
+                if 0.8 <= y_top_lv <= 10.2:
+                    a_hm.clabel(cs1, fmt='%d', fontsize=7.0, inline=True, inline_spacing=1.5, manual=[(11.2, y_top_lv)])
+                else:
+                    mid_row = z_up[z_up.shape[0] // 2, :]
+                    rgt = np.where(mid_row >= lv)[0]
+                    if len(rgt) > 2 and 1.5 <= float(xg[rgt[-1]]) <= 21.5:
+                        a_hm.clabel(cs1, fmt='%d', fontsize=7.0, inline=True, inline_spacing=1.5, manual=[(float(xg[rgt[-1]]), 5.5)])
+        a_hm.set_xlim(0, 23)
+        a_hm.set_ylim(0, 11)
+        a_hm.set_xticks([0, 6, 12, 18, 23])
+        a_hm.set_xlabel('Hour of day')
+        if i == 0:
+            a_hm.set_yticks([0, 3, 6, 9, 11], ['Jan', 'Apr', 'Jul', 'Oct', 'Dec'])
+            a_hm.set_ylabel('Calendar month')
+        else:
+            a_hm.set_yticks([0, 3, 6, 9, 11], ['', '', '', '', ''])
+
+        # Docked diurnal profile strip directly above each Month x Hour panel
+        a_top = a_hm.inset_axes([0.0, 1.055, 1.0, 0.36])
+        a_top.set_facecolor('#F8FAFC')
+        for sp_t in ('top', 'right'):
+            a_top.spines[sp_t].set_visible(False)
+        a_top.spines['left'].set_linewidth(0.5)
+        a_top.spines['bottom'].set_linewidth(0.5)
+        a_top.grid(axis='y', color=GRID, lw=0.4, zorder=0)
+        cur_mean = m.mean(axis=0).to_numpy(dtype=float)
+        cur_apr = m.loc[3].to_numpy(dtype=float)
+        a_top.fill_between(hrs, 0.0, cur_mean, color='#2B8CBE', alpha=0.28, lw=0, zorder=2)
+        a_top.plot(hrs, cur_mean, color='#1D6996', lw=1.15, zorder=3, label='Mean' if i == 0 else None)
+        a_top.plot(hrs, cur_apr, color='#084081', lw=1.0, ls='--', zorder=4, label='Apr' if i == 0 else None)
+        tot_twh = float(cf[cf.year == y]['curtail_TWh'].mean())
+        rate_pct = float(cf[cf.year == y]['curtail_rate'].mean() * 100.0)
+        a_top.text(1.0, 1.06, f'{y} · {tot_twh:.0f} TWh ({rate_pct:.1f}%)', transform=a_top.transAxes,
+                   fontsize=7.0, weight='bold', va='bottom', ha='right', color=INK)
+        if i == 0:
+            a_top.set_yticks([0, 60, 120])
+            a_top.set_ylabel('GW', fontsize=7.0, labelpad=1.5)
+            a_top.legend(loc='upper right', bbox_to_anchor=(1.0, 0.98), ncol=2, fontsize=7.0,
+                         handlelength=1.0, columnspacing=0.5, handletextpad=0.3)
+        else:
+            a_top.set_yticks([0, 60, 120], ['', '', ''])
+        a_top.set_xlim(0, 23)
+        a_top.set_ylim(0, 124)
+        a_top.set_xticks([])
+        a_top.tick_params(labelsize=7.0, length=1.8, pad=1.5)
+
+    sm_c = plt.cm.ScalarMappable(norm=norm_c, cmap=curt_cmap)
+    cb = f.colorbar(sm_c, cax=ax(f, 12.5, 80.5, 164.6, 2.4), orientation='horizontal')
+    cb.set_ticks([0, 5, 15, 30, 50, 75, 100, 115])
+    cb.set_label('Mean 46-zone counterfactual curtailed wind and solar generation (GW)', fontsize=7.0)
     cb.ax.tick_params(labelsize=7.0)
 
-    e = ax(f, 11, 134, 101, 38)
-    axes.append(e)
+    # --- e: Alluvial merit-order wholesale price-band transition (2028 -> 2035) ---
+    e = ax(f, 12.5, 107.0, 82.5, 55.5)
     q_cols = [f'q_{i:03d}' for i in range(201)]
-    b_lt1, b_1_30, b_30_g, b_geg, med_p = [], [], [], [], []
+    b_lt1, b_1_30, b_30_g, b_geg, med_p, p25_p, p75_p, p10_p, p90_p = ([] for _ in range(9))
     for y in YEARS:
         arr_p = pdc.loc[y, q_cols].to_numpy(dtype=float)
-        gc = float(pdc.loc[y, 'gas_mc_EUR_per_MWh'])
         p1 = float((arr_p < 1.0).mean() * 100.0)
         p30 = float(((arr_p >= 1.0) & (arr_p < 30.0)).mean() * 100.0)
         pg = float(pdc.loc[y, 'share_priced_at_or_above_gas_pct'])
         pmid = max(0.0, 100.0 - p1 - p30 - pg)
         b_lt1.append(p1); b_1_30.append(p30); b_30_g.append(pmid); b_geg.append(pg)
-        med_p.append(float(pdc.loc[y, 'q_100']))
-    bot = np.zeros(4)
-    for v_b, lab_b, col_b in zip([b_lt1, b_1_30, b_30_g, b_geg], ['<1', '1–30', '30–gas cost', '≥ gas cost'],
-                                 [C['light'], C['green'], C['blue'], C['red']]):
-        e.barh(range(4), v_b, left=bot, height=0.62, color=col_b, label=lab_b)
-        bot += np.asarray(v_b)
-    e.set_yticks(range(4), [str(y) for y in YEARS])
-    e.set_xlim(0, 100)
-    e.set_xlabel('46-zone site electricity by price band (%)')
-    e.legend(ncol=4, loc='lower left', bbox_to_anchor=(0, 1.03), fontsize=7.0, handlelength=0.8, columnspacing=0.8)
+        med_p.append(float(arr_p[100]))
+        p75_p.append(float(arr_p[50]))
+        p25_p.append(float(arr_p[150]))
+        p90_p.append(float(arr_p[20]))
+        p10_p.append(float(arr_p[180]))
 
-    f_ax = ax(f, 128, 134, 50, 38)
-    axes.append(f_ax)
-    f_ax.plot(YEARS, [pdc.loc[y, 'gas_mc_EUR_per_MWh'] for y in YEARS], color=C['power'], marker='s', ms=3.2, label='Gas dispatch cost')
-    f_ax.plot(YEARS, med_p, color=C['navy'], marker='o', ms=3.2, label='Site median price')
+    bands_e = [
+        (np.asarray(b_lt1), '<1', '#CFE0EA', INK, '{:.0f}%'),
+        (np.asarray(b_1_30), '1–30', C['green'], 'white', '{:.0f}%'),
+        (np.asarray(b_30_g), '30–gas cost', C['blue'], 'white', '{:.0f}%'),
+        (np.asarray(b_geg), '≥ gas cost', C['power'], 'white', '{:.1f}%'),
+    ]
+    xe = np.arange(4, dtype=float)
+    bw_e = 0.44
+    bot_e = np.zeros(4)
+    ts_rib = np.linspace(0.0, 1.0, 48)
+    s_rib = 0.5 - 0.5 * np.cos(np.pi * ts_rib)
+    for vals_b, lab_b, col_b, txt_col, fmt_s in bands_e:
+        top_e = bot_e + vals_b
+        e.bar(xe, vals_b, bottom=bot_e, width=bw_e, color=col_b, edgecolor='white', lw=0.45, label=lab_b, zorder=3)
+        for k_e in range(3):
+            xr = (xe[k_e] + bw_e / 2.0) + (1.0 - bw_e) * ts_rib
+            yr_lo = bot_e[k_e] * (1.0 - s_rib) + bot_e[k_e + 1] * s_rib
+            yr_hi = top_e[k_e] * (1.0 - s_rib) + top_e[k_e + 1] * s_rib
+            e.fill_between(xr, yr_lo, yr_hi, color=col_b, alpha=0.22, lw=0, zorder=2)
+        for k_e in range(4):
+            if vals_b[k_e] >= 7.5:
+                e.text(xe[k_e], 0.5 * (bot_e[k_e] + top_e[k_e]), fmt_s.format(vals_b[k_e]),
+                       fontsize=7.0, weight='bold', color=txt_col, ha='center', va='center', zorder=4)
+        bot_e = top_e
+
+    nongas_35 = 100.0 - b_geg[-1]
+    bx0, bx1 = 3.27, 3.36
+    e.plot([bx0, bx1, bx1, bx0], [0.5, 0.5, nongas_35 - 0.5, nongas_35 - 0.5], color=C['navy'], lw=0.85, zorder=4)
+    e.text(3.41, 0.5 * nongas_35, f'{nongas_35:.1f}%\n< gas\ncost', fontsize=7.0, weight='bold',
+           color=C['navy'], ha='left', va='center', linespacing=1.02)
+    e.set_xticks(xe, [str(y) for y in YEARS])
+    e.set_xlim(-0.36, 3.92)
+    e.set_ylim(0, 102)
+    e.set_xlabel('Target year')
+    e.set_ylabel('Biogas electricity by price band (%)')
+    e.legend(ncol=4, loc='lower left', bbox_to_anchor=(-0.02, 1.02), fontsize=7.0,
+             handlelength=0.85, columnspacing=0.65, handletextpad=0.35)
+    grid(e)
+
+    # --- f: Diverging gas dispatch cost vs full nodal site electricity price distribution ---
+    f_ax = ax(f, 109.5, 107.0, 69.0, 55.5)
+    xf_p = np.linspace(2028.0, 2035.0, 140)
+    gas_y = np.array([float(pdc.loc[y, 'gas_mc_EUR_per_MWh']) for y in YEARS])
+    med_y = np.asarray(med_p)
+    f_ax.fill_between(xf_p, PchipInterpolator(YEARS, p10_p)(xf_p), PchipInterpolator(YEARS, p90_p)(xf_p),
+                      color=C['blue'], alpha=0.12, lw=0, label='Site P10–P90', zorder=1)
+    f_ax.fill_between(xf_p, PchipInterpolator(YEARS, p25_p)(xf_p), PchipInterpolator(YEARS, p75_p)(xf_p),
+                      color=C['blue'], alpha=0.25, lw=0, label='Site P25–P75', zorder=2)
+    f_ax.fill_between(xf_p, PchipInterpolator(YEARS, med_y)(xf_p), PchipInterpolator(YEARS, gas_y)(xf_p),
+                      color=C['power'], alpha=0.08, lw=0, zorder=1)
+    f_ax.axhline(30.0, color=MUTED, ls=':', lw=0.75, zorder=2)
+    f_ax.text(2028.05, 32.5, '30 EUR/MWh', fontsize=7.0, color=MUTED, va='bottom', ha='left')
+
+    f_ax.plot(xf_p, PchipInterpolator(YEARS, gas_y)(xf_p), color=C['power'], lw=1.4, label='Gas dispatch cost', zorder=4)
+    f_ax.scatter(YEARS, gas_y, marker='s', s=18, facecolor=C['power'], edgecolor='white', lw=0.45, zorder=5)
+    f_ax.plot(xf_p, PchipInterpolator(YEARS, med_y)(xf_p), color=C['navy'], lw=1.4, label='Site median (P50)', zorder=4)
+    f_ax.scatter(YEARS, med_y, marker='o', s=18, facecolor=C['navy'], edgecolor='white', lw=0.45, zorder=5)
+
+    f_ax.text(2028.0, gas_y[0] + 5.0, f'{gas_y[0]:.1f}', fontsize=7.0, weight='bold', color=C['power'], ha='center', va='bottom')
+    f_ax.text(2035.0, gas_y[-1] + 4.5, f'{gas_y[-1]:.1f}', fontsize=7.0, weight='bold', color=C['power'], ha='center', va='bottom')
+    f_ax.text(2028.0, med_y[0] - 5.5, f'{med_y[0]:.1f}', fontsize=7.0, weight='bold', color=C['navy'], ha='center', va='top')
+    f_ax.text(2035.0, med_y[-1] - 5.5, f'{med_y[-1]:.1f}', fontsize=7.0, weight='bold', color=C['navy'], ha='center', va='top')
+
+    f_ax.annotate('', xy=(2034.65, med_y[-1] + 2.0), xytext=(2034.65, gas_y[-1] - 2.0),
+                  arrowprops=dict(arrowstyle='<->', lw=0.85, color=C['power']), zorder=5)
+    f_ax.text(2034.48, 0.5 * (med_y[-1] + gas_y[-1]) + 6.0, f'{med_y[-1] - gas_y[-1]:.1f}\nEUR/MWh',
+              fontsize=7.0, weight='bold', color=C['power'], ha='right', va='center', linespacing=1.0,
+              bbox=dict(boxstyle='round,pad=0.10', facecolor='white', edgecolor='none', alpha=0.82), zorder=6)
+
     yearaxis(f_ax, short=True)
-    f_ax.set_ylim(20, 175)
-    f_ax.set_ylabel('EUR per MWh')
-    f_ax.legend(loc='upper left', fontsize=7.0, handlelength=1.1)
+    f_ax.set_xlim(2027.55, 2035.60)
+    f_ax.set_ylim(-4, 185)
+    f_ax.set_ylabel('Wholesale price / cost (EUR per MWh)')
+    f_ax.legend(ncol=2, loc='lower left', bbox_to_anchor=(-0.02, 1.02), fontsize=7.0,
+                handlelength=1.0, columnspacing=0.65, handletextpad=0.35)
     grid(f_ax)
 
-    finish(f, axes, 'figED4_temporal_prices')
+    for a_hm_i, ltr_i in zip(hm_axes, 'abcd'):
+        label(f, a_hm_i, ltr_i, y_abs=9.2)
+    label(f, e, 'e', y_abs=96.5)
+    label(f, f_ax, 'f', y_abs=96.5)
+    export(f, 'figED4_temporal_prices')
 
 
 def ed5_factorial():
