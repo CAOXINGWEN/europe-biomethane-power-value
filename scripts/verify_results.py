@@ -2,5 +2,5 @@
 from pathlib import Path
 import subprocess, sys
 ROOT = Path(__file__).resolve().parents[1]
-rc = subprocess.call([sys.executable, str(ROOT / "manuscript_scripts/qa_v21_en.py")])
+rc = subprocess.call([sys.executable, str(ROOT / "manuscript_scripts/qa_v22_en.py")])
 sys.exit(rc)

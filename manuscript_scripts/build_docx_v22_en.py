@@ -1,4 +1,4 @@
-"""Build publication-grade English Word documents (main_v21_en.docx and supplement_v21_en.docx) synchronized with main_v21_en.tex."""
+"""Build publication-grade English Word documents (main_v22_en.docx and supplement_v22_en.docx) synchronized with main_v22_en.tex."""
 from pathlib import Path
 import re
 from docx import Document
@@ -537,13 +537,13 @@ def add_author_block(doc: Document, compact=False):
 
 
 def build_all_docx():
-    cite_num, bib_entries = parse_bbl(V / 'main_v21_en.bbl')
+    cite_num, bib_entries = parse_bbl(V / 'main_v22_en.bbl')
     fig_macros = parse_figure_macros(V / 'sections/figure_blocks.tex')
-    main_tex = (V / 'main_v21_en.tex').read_text()
+    main_tex = (V / 'main_v22_en.tex').read_text()
     m_en = re.search(r'\\LARGE\\bfseries\s*(.*?)\\par\}', main_tex)
     title_en = m_en.group(1).strip()
 
-    # 1. Full combined manuscript main_v21_en.docx
+    # 1. Full combined manuscript main_v22_en.docx
     doc = Document()
     configure_page(doc)
 
@@ -582,9 +582,9 @@ def build_all_docx():
     doc.add_page_break()
     supp_tex = (V / 'sections/supplement.tex').read_text()
     render_supplement(doc, supp_tex, cite_num)
-    doc.save(V / 'main_v21_en.docx')
+    doc.save(V / 'main_v22_en.docx')
 
-    # 2. Standalone supplement_v21_en.docx
+    # 2. Standalone supplement_v22_en.docx
     sdoc = Document()
     configure_page(sdoc)
     stp = sdoc.add_paragraph()
@@ -592,8 +592,8 @@ def build_all_docx():
     sr = stp.add_run(title_en + ' — Extended Data & Supplementary Information')
     set_run_fonts(sr, font_name='Arial', size_pt=13.5, bold=True)
     render_supplement(sdoc, supp_tex, cite_num)
-    sdoc.save(V / 'supplement_v21_en.docx')
-    print(f'Built main_v21_en.docx and supplement_v21_en.docx (references={len(bib_entries)})')
+    sdoc.save(V / 'supplement_v22_en.docx')
+    print(f'Built main_v22_en.docx and supplement_v22_en.docx (references={len(bib_entries)})')
 
 
 if __name__ == '__main__':

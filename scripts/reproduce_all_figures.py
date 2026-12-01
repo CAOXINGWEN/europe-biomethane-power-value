@@ -2,6 +2,6 @@
 from pathlib import Path
 import subprocess, sys
 ROOT = Path(__file__).resolve().parents[1]
-for sc in ["main_figures_v21_en.py", "supp_figures_v21_en.py"]:
+for sc in ["main_figures_v22_en.py", "supp_figures_v22_en.py"]:
     rc = subprocess.call([sys.executable, str(ROOT / "manuscript_scripts" / sc)])
     if rc != 0: sys.exit(rc)

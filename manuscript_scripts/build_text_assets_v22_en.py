@@ -545,12 +545,13 @@ for r_c in cov_df.itertuples():
         _tex_clean(r_c.Run_count),
         _tex_clean(r_c.Accounting_and_role),
     ])
-# Append v21 closure modules (Dataset 57: 1,176 full-year paired solves + 36 re-solved anchors)
+# Append coupled thermodynamic, import, economic and flow-profile sensitivity modules
 cov_rows.extend([
     ['Digester parasitic heat and common gross-gas boundaries', '46 zones (30 countries)', '8 stratified (WS03--33)', '2028--2035 (4)', '768 annual runs (12-month LP)', 'Coupled 12/15\\% self-heat and COP-3 HP loads; Fleet, Central gate/gross, Ramp'],
-    ['46-zone gas-linked external import pricing', '46 zones (30 countries)', 'All 36 (1982--2017)', '2035 (1)', '36 anchors + 72 annual runs', '175.89 vs 100 EUR/MWh imports; tests 36/36 net-warming boundary (33/36)'],
+    ['46-zone gas-linked external import pricing', '46 zones (30 countries)', 'All 36 (1982--2017)', '2035 (1)', '36 anchors + 72 annual runs', '175.89 vs 100 EUR MWh$^{-1}$ imports; tests 36/36 net-warming boundary (33/36)'],
     ['Multi-lens LP system valuation and sunk-CHP choice', '46 zones (30 countries)', '8 stratified (WS03--33)', '2028--2035 (4)', 'Objective audit on 768 runs', 'Ex-ETS resource, flex utility, scarcity penalty, wholesale rev.; sunk/retrofit CHP'],
     ['Delivery-retention and methane-fate stress scan', '46 zones + mass ledger', '8 stratified (WS03--33)', '2035 (1)', '336 annual runs + 1,200 cells', 'Retention 96--100\\% $\\times$ unburned $\\alpha$ 0--100\\% $\\times$ $\\lambda$ overlap (GWP$_{100/20}$)'],
+    ['Flat baseload vs 480-h operational flow profile', '46 zones (30 countries)', '8 stratified (WS03--33)', '2028, 2035 (2)', '32 paired annual runs (Central, Fleet)', 'Tests sensitivity of $D$ and $A$ to hourly biogas flow-profile modulation'],
 ])
 write_table(
     'coverage_table',
@@ -709,9 +710,9 @@ sec_files = list((V / 'sections').glob('*.tex'))
 if sec_files:
     texts = '\n'.join(p.read_text() for folder in ['sections', 'tables'] for p in (V / folder).glob('*.tex'))
     keys = {k.strip() for group in re.findall(r'\\cite\w*\{([^}]+)\}', texts) for k in group.split(',')}
-    bib_entries = set(re.findall(r'^@\w+\{([^,\n]+),', (V / 'references_v21_en.bib').read_text(), re.M))
+    bib_entries = set(re.findall(r'^@\w+\{([^,\n]+),', (V / 'references_v22_en.bib').read_text(), re.M))
     missing = keys - bib_entries
     assert not missing, f'Missing bib keys: {missing}'
-    print('Built English tables (S1-S16) for v21_en (cited:', len(keys), ')')
+    print('Built English tables (S1-S16) for v22_en (cited:', len(keys), ')')
 else:
-    print('Built English tables (S1-S16) for v21_en')
+    print('Built English tables (S1-S16) for v22_en')

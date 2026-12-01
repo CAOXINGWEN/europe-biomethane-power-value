@@ -1,10 +1,10 @@
 """Clean-room portable numerical, editorial, visual/export, 24z+46z LP replay, and Word (.docx) QA for v20_en.
 
 Operates cleanly in TWO modes with ZERO external author-directory dependencies:
-  1. `full_manuscript` mode (inside `manuscript/revision_v21_en/`): executes all data, LP replay, unified raw-dose,
+  1. `full_manuscript` mode (inside `manuscript/revision_v22_en/`): executes all data, LP replay, unified raw-dose,
      flexible-CHP, fixed-nuclear audit, ledger closure, TeX prose/typography, figure geometry/TIFF, compiled PDF,
      and DOCX checks;
-  2. `cleanroom_repo` mode (inside an isolated `/tmp` copy of `github_repo_v21/`): executes all source-data SHA-256
+  2. `cleanroom_repo` mode (inside an isolated `/tmp` copy of `github_repo_v22/`): executes all source-data SHA-256
      checks, solver QA checks, 24-zone and 46-zone open-source HiGHS LP replay benchmarks, exact Shapley/Mobius
      recomputations, plant-gate raw-biogas functional-unit ledger closure, RED II Annex VI Part D hybrid LCA checks,
      flexible-CHP & fixed-nuclear verifications, coupled retirement/rollout verification, and bundled figure PDF checks.
@@ -25,7 +25,7 @@ V = HERE.parent
 SD = V / 'source_data'
 Q = V / 'qa'
 Q.mkdir(parents=True, exist_ok=True)
-IS_FULL_MANUSCRIPT = (V / 'sections').is_dir() and (V / 'main_v21_en.tex').is_file()
+IS_FULL_MANUSCRIPT = (V / 'sections').is_dir() and (V / 'main_v22_en.tex').is_file()
 checks = []
 
 
@@ -58,10 +58,10 @@ for rel, r in manifest.items():
     p = SD / rel
     check('sha:' + rel, p.is_file() and sha(p) == r['sha256'])
 
-# 2. In author workspace, verify ALL prior manuscript deliverables (v14..v20_en) remain strictly untouched
+# 2. In author workspace, verify ALL prior manuscript deliverables (v14..v21_en) remain strictly untouched
 if IS_FULL_MANUSCRIPT:
     ROOT = V.parents[1]
-    for ver in ('v14', 'v15', 'v16', 'v17', 'v17_en', 'v18_en', 'v19_en', 'v20_en'):
+    for ver in ('v14', 'v15', 'v16', 'v17', 'v17_en', 'v18_en', 'v19_en', 'v20_en', 'v21_en'):
         vm_path = ROOT / f'manuscript/{ver}_delivery_manifest.json'
         if vm_path.is_file():
             vm = json.loads(vm_path.read_text())
@@ -217,22 +217,27 @@ check('Ruhleben_2035_738_of_768_positive', len(ruh35) == 768 and int((ruh35.grid
 R57 = SD / 'review57'
 imp57 = pd.read_csv(R57 / 'import_pricing_summary.csv')
 imp36_l = imp57[(imp57.ensemble == 'all36') & (imp57.price == 'linked')].iloc[0]
-check('v21_46z_linked_imports_33_of_36_warming', int(imp36_l.n) == 36 and int(imp36_l.n_warming) == 33, {'D': float(imp36_l.D), 'A': float(imp36_l.A)})
+check('v22_46z_linked_imports_33_of_36_warming', int(imp36_l.n) == 36 and int(imp36_l.n_warming) == 33, {'D': float(imp36_l.D), 'A': float(imp36_l.A)})
 pe57 = pd.read_csv(R57 / 'power_economics_summary.csv')
 pe35 = pe57[(pe57.portfolio == 'Central_gate') & (pe57.asset == 'new_engine') & (pe57.valuation == 'system_ex_ETS_ex_scarcity') & (pe57.year == 2035)].iloc[0]
-close('v21_power_2035_lp_ex_scarcity_net_cost', float(pe35.net_cost), 60.564625, 1e-3)
-close('v21_power_2035_full_lca_aac', float(pe35.cost_full_LCA), 304.682135, 0.1)
+close('v22_power_2035_lp_ex_scarcity_net_cost', float(pe35.net_cost), 60.564625, 1e-3)
+close('v22_power_2035_full_lca_aac', float(pe35.cost_full_LCA), 304.682135, 0.1)
 inc57 = pd.read_csv(R57 / 'incremental_route_choice_summary.csv')
 sunk_s15 = float(inc57[(inc57.portfolio == 'Fleet') & (inc57.year == 2035) & (inc57.rural_fee_per_CH4 == 0) & (inc57.heat_mode == 'self15') & (inc57.asset == 'existing_sunk_engine')]['incremental_cost_per_t'].iloc[0])
-check('v21_sunk_chp_switch_below_100_eur_t', 70.0 <= sunk_s15 <= 85.0, sunk_s15)
+check('v22_sunk_chp_switch_below_100_eur_t', 70.0 <= sunk_s15 <= 85.0, sunk_s15)
 meth57 = pd.read_csv(R57 / 'methane_energy_balance_sensitivity.csv')
-check('v21_methane_balance_1200_rows', len(meth57) == 1200, len(meth57))
+check('v22_methane_balance_1200_rows', len(meth57) == 1200, len(meth57))
+fp46 = read('flat_vs_profile_46z')
+check('v22_flat_vs_profile_32_rows', len(fp46) == 32, len(fp46))
+check('v22_flat_vs_profile_near_invariant',
+      float(fp46['diff_D_flat_minus_profile'].abs().max()) < 0.005 and float(fp46['diff_A_flat_minus_profile'].abs().max()) < 0.0011,
+      {'max_dD': float(fp46['diff_D_flat_minus_profile'].abs().max()), 'max_dA': float(fp46['diff_A_flat_minus_profile'].abs().max())})
 
 exports = []
 word_counts = None
 TITLE_V20 = 'Non-fossil sinks and spatial lock-in erode the climate value of European biogas power'
 
-# 9-12. Full manuscript TeX / Figures / PDF / DOCX checks (when running inside manuscript/revision_v21_en)
+# 9-12. Full manuscript TeX / Figures / PDF / DOCX checks (when running inside manuscript/revision_v22_en)
 if IS_FULL_MANUSCRIPT:
     from PIL import Image
     import fitz
@@ -256,18 +261,18 @@ if IS_FULL_MANUSCRIPT:
     check('l1_abstract_150word_limit', 115 <= abs_words <= 150, abs_words)
     check('l1_abstract_no_parentheses', '(' not in abs_en_raw and ')' not in abs_en_raw)
     check('l1_abstract_explicit_units_and_numbers', all(tok in abs_en_raw for tok in [
-        'MWh of fossil fuel per MWh raw biogas', '0.194', '173', '393', 'flexible engines',
-        'power-only generation', 'avoids an additional 173 and 393 Mt CO$_2$e'
+        'MWh MWh$^{-1}$ raw biogas', '0.194', '173', '393', 'flexible engines',
+        'power-only generation', 'Without manure credits, heat recovery or cross-sector co-credits', '35 of 36'
     ]) and 'unrecovered power' not in abs_en_raw and 'adds 173' not in abs_en_raw)
     co_chk = read('cost_components')
     check('r2_tea_common_raw_production_bar', float(co_chk['production'].max() - co_chk['production'].min()) < 1e-6,
           co_chk.groupby('use')['production'].mean().to_dict())
-    check('v21_zero_mis_cited_food_waste_intro', all(bad not in intro_raw and bad not in (V / 'references_v21_en.bib').read_text() for bad in [
+    check('v22_zero_mis_cited_food_waste_intro', all(bad not in intro_raw and bad not in (V / 'references_v22_en.bib').read_text() for bad in [
         'Crippa2021Food', 'Circular2022Waste', 'Zhu2023Waste', 'Gatto2024Waste', 'Food2025Recovery'
     ]) and all(good in intro_raw for good in ['Schroer2024PostEEG', 'Lauer2020Flexible', 'BIP2024GridInjection']))
-    check('v21_zero_CO2eq_in_manuscript', 'CO$_2$eq' not in (results_txt + disc_txt + methods_txt + supp_tex_txt) and 'CO_2eq' not in (results_txt + disc_txt + methods_txt + supp_tex_txt))
-    check('v21_no_undefined_Draw_in_results', 'D_{\\rm raw}' not in results_txt)
-    check('v21_curtailment_2_6_pct_aligned', '2.6\\% to 7.5\\%' in results_txt and '2.5\\% to 7.5\\%' not in results_txt)
+    check('v22_zero_CO2eq_in_manuscript', 'CO$_2$eq' not in (results_txt + disc_txt + methods_txt + supp_tex_txt) and 'CO_2eq' not in (results_txt + disc_txt + methods_txt + supp_tex_txt))
+    check('v22_no_undefined_Draw_in_results', 'D_{\\rm raw}' not in results_txt)
+    check('v22_curtailment_2_6_pct_aligned', '2.6\\% to 7.5\\%' in results_txt and '2.5\\% to 7.5\\%' not in results_txt)
     check('introduction_no_parentheses', '(' not in intro_raw and ')' not in intro_raw)
 
     intro_paras = [b.strip() for b in re.split(r'\n\s*\n', re.sub(r'\\section\*\{[^}]*\}', '', intro_raw)) if b.strip()]
@@ -276,17 +281,17 @@ if IS_FULL_MANUSCRIPT:
     ni = len(clean_words(intro_raw))
     nd = len(clean_words(disc_txt))
     nm = len(clean_words(methods_txt))
-    check('introduction_word_count', 620 <= ni <= 950, ni)
+    check('introduction_word_count', 450 <= ni <= 700, ni)
 
     blocks = re.split(r'\\subsection\*\{([^}]*)\}', results_txt)
     counts = []
     for i in range(1, len(blocks), 2):
         nw = len(clean_words(blocks[i + 1]))
         counts.append(nw)
-        check('results_word_count:' + blocks[i], 380 <= nw <= 950, {'words': nw})
+        check('results_word_count:' + blocks[i], 340 <= nw <= 920, {'words': nw})
     check('results_four_sections', len(counts) == 4)
     main_body_words = ni + sum(counts) + nd
-    check('l2_main_body_streamlined_under_4600', 2900 <= main_body_words <= 4600, {'main_body': main_body_words, 'intro': ni, 'results': sum(counts), 'discussion': nd, 'methods': nm})
+    check('l2_main_body_streamlined_under_3600', 2900 <= main_body_words <= 3650, {'main_body': main_body_words, 'intro': ni, 'results': sum(counts), 'discussion': nd, 'methods': nm})
     check('l3_triage_defined_inline', 'national zero-crossing triage—retaining power generation' in results_txt)
 
     # Sequential first-citation checks
@@ -313,13 +318,34 @@ if IS_FULL_MANUSCRIPT:
     # Specific P0/P1/P2/L-4 textual verifications
     check('p0_1_fig2d_ecdf_caption', 'Empirical cumulative distribution shift' in figblk_txt and 'Kernel density shift' not in figblk_txt)
     check('p0_1_fig2f_diamonds_caption', 'diamonds show means; violins, points and grey links' in figblk_txt and 'bars show means' not in figblk_txt.split('\\FigSpatial')[0].split('\\FigMechanism')[1])
-    check('p0_2_acer_only_on_scarcity_voll', '12,240 EUR per MWh ACER benchmark\\citep{ACER2023Security}' in results_txt and 'BIP2023TF4' in methods_txt and 'Ammenberg2021IEAT37' in methods_txt)
+    check('p0_2_acer_only_on_scarcity_voll', '12,240 EUR MWh$^{-1}$ benchmark\\citep{ACER2023Security}' in results_txt and 'BIP2023TF4' in methods_txt and 'Ammenberg2021IEAT37' in methods_txt)
     check('p0_5_gwp20_fossil_82_5_stated', '82.5' in methods_txt and '0.280967' in methods_txt and '82.5' in supp_tex_txt)
-    check('p1_2_discussion_lrmer_and_suedlink', 'long-run marginal emission' in disc_txt and 'SuedLink' in disc_txt)
+    check('p1_2_discussion_lrmer_and_suedlink', 'long-run marginal' in disc_txt and 'SuedLink' in disc_txt)
     check('p2_1_clean_release_paths', all(tok in methods_txt for tok in [
-        'Source_Data.xlsx', 'dispatch/', 'sensitivity_closure/', 'flex_chp_closure/'
+        'Source_Data.xlsx', 'dispatch/', 'sensitivity_analysis/', 'flexible_chp/', 'thermodynamic_economic_analysis/'
     ]) and all(leak not in methods_txt and leak not in supp_tex_txt for leak in [
-        'Source_Data_v19', 'Source_Data_v20', 'dispatch_v39', 'closure_v40', 'closure_v41', 'red_ii_part_d_lca_v40'
+        'Source_Data_v19', 'Source_Data_v20', 'dispatch_v39', 'closure_v40', 'closure_v41', 'sensitivity_closure', 'flex_chp_closure', 'closure modules', 'red_ii_part_d_lca_v40'
+    ]))
+    check('v22_eq1_eq2_all_symbols_defined', all(tok in methods_txt for tok in [
+        'life-cycle emission factor $e_g$', '$\\phi_H=1/33.33=0.0300$', 'Here $\\Delta H_2$', 'and $\\Delta I$'
+    ]))
+    check('v22_five_editorial_defenses_verified', all(tok in (results_txt + methods_txt) for tok in [
+        'renewable fuels of non-biological origin', '892 TWh', '100,000 EUR MWh$^{-1}$ solver scarcity penalties',
+        'under 0.5\\% of annual biogas', 'zero exogenous capacity additions', 'flat_vs_profile_46z.csv'
+    ]))
+    check('v22_exponent_units_unified_main', 'per MWh' not in (abs_en_raw + results_txt + disc_txt) and 'per t' not in (abs_en_raw + results_txt + disc_txt))
+    check('v22_no_pseudo_precise_2033_1', '2033.1' not in (results_txt + supp_tex_txt))
+    check('v22_r2_zero_p0_defects', all([
+        'retains its advantage while baseload power remains net-warming' in disc_txt,
+        '$-$0.013 to $-$0.006' in results_txt,
+        '$D=0.12$--$0.18$' in results_txt,
+        '15--49\\%' in results_txt,
+        '1.5\\% in Sweden and 59.5\\% in Germany' in results_txt,
+        'abatement MWh$^{-1}$' not in (methods_txt + supp_tex_txt),
+        '$-$0.230 t CO$_2$e MWh$^{-1}$ biomethane' in methods_txt,
+        '$B\\times V=-0.090$, $B\\times C=-0.031$' in results_txt,
+        'grey-hydrogen' in results_txt and not re.search(r'\bgray\b', results_txt + disc_txt + methods_txt + supp_tex_txt, re.I),
+        '18--27\\%' in results_txt,
     ]))
     check('p2_2_hydro_degeneracy_explained', 'inter-temporal dispatch degeneracy' in methods_txt and 'inter-temporal dispatch degeneracy' in supp_tex_txt)
 
@@ -327,7 +353,7 @@ if IS_FULL_MANUSCRIPT:
         '365.4 to 708.6', '519.8 to 890.7', '206.0 to 229.4', '62.7 to 125.9', '254.0 to 203.1', '55.1 to 15.3'
     ]))
     check('methods_exact_weathers_and_scales', 'WS03, 06, 09, 11, 20, 23, 28 and 33' in methods_txt and '10, 50, 100, 200, 350, 500, 750 and 1,000' in methods_txt)
-    check('methods_voll_1e5_stated', '100,000 EUR per MWh' in methods_txt or '10^{5}' in methods_txt)
+    check('methods_voll_1e5_stated', '100,000 EUR MWh$^{-1}$' in methods_txt or '10^{5}' in methods_txt)
     check('cyprus_2035_not_isolated', 'isolated Cyprus' not in results_txt and 'isolated Cyprus' not in disc_txt)
     check('no_unconditional_or_fallacy_overclaim', 'unconditional' not in disc_txt.lower() and 'widespread policy fallacy' not in disc_txt.lower() and 'physical phase transition' not in results_txt.lower())
     check('statutory_red_ii_part_d_cited', 'Giuntoli2017JRC' in methods_txt and '111.9' in methods_txt)
@@ -362,12 +388,12 @@ if IS_FULL_MANUSCRIPT:
     for marker in banned_en:
         check('anti_ai_cliche_absent:' + marker, marker not in tex.lower())
 
-    preamble_txt = (V / 'preamble_v21_en.tex').read_text()
+    preamble_txt = (V / 'preamble_v22_en.tex').read_text()
     ov_tab_txt = (V / 'tables/overlap_table.tex').read_text()
     check('table_s2_warmstart_36w_label', 'warm-start hydro (36w primary)' in ov_tab_txt)
     check('captions_full_justified_tex', 'justification=justified' in preamble_txt and 'justification=raggedright' not in preamble_txt)
 
-    bib_text = (V / 'references_v21_en.bib').read_text()
+    bib_text = (V / 'references_v22_en.bib').read_text()
     bibkeys = set(re.findall(r'^@\w+\{([^,]+),', bib_text, re.M))
     cites = {k.strip() for g in re.findall(r'\\cite\w*\{([^}]+)\}', tex) for k in g.split(',')}
     check('all_citations_defined', cites <= bibkeys, {'cited': len(cites), 'defined': len(bibkeys), 'missing': sorted(cites - bibkeys)})
@@ -409,8 +435,8 @@ if IS_FULL_MANUSCRIPT:
               {'left_mm': round(ink_l_mm, 3), 'right_mm': round(ink_r_mm, 3)})
         exports.append({'figure': name, 'width_mm': round(width, 2), 'tiff_dpi': dpi, 'pdf_sha256': sha(p)})
 
-    if (V / 'main_v21_en.pdf').exists():
-        doc = fitz.open(V / 'main_v21_en.pdf')
+    if (V / 'main_v22_en.pdf').exists():
+        doc = fitz.open(V / 'main_v22_en.pdf')
         texts = [p.get_text() for p in doc]
         check('PDF_no_unresolved_marks', all('??' not in t for t in texts))
         check('PDF_no_replacement_character', all('\ufffd' not in t for t in texts))
@@ -439,7 +465,7 @@ if IS_FULL_MANUSCRIPT:
             check('PDF_author_meta:' + req_tok[:28], req_tok in full_pdf_txt)
         check('PDF_jec_author_fixed', 'R. Martin' not in full_pdf_txt)
         check('PDF_no_placeholder_deposit', 'will be deposited' not in full_pdf_txt and 'will be archived' not in full_pdf_txt)
-        log = (V / 'main_v21_en.log').read_text(errors='replace')
+        log = (V / 'main_v22_en.log').read_text(errors='replace')
         for token in ['undefined citations', 'undefined references', 'Missing character:', 'Overfull \\hbox', 'Overfull \\vbox', 'Float too large']:
             check('TeX_log_absent:' + token, token not in log)
         pages, out = [], []
@@ -454,7 +480,7 @@ if IS_FULL_MANUSCRIPT:
         check('PDF_no_blank_pages', all(pg['text_characters'] >= 300 for pg in pages), [pg for pg in pages if pg['text_characters'] < 300])
         (Q / 'pdf_pages.json').write_text(json.dumps(pages, ensure_ascii=False, indent=2))
 
-    for dname, exp_imgs, exp_tabs in [('main_v21_en.docx', 17, 16), ('supplement_v21_en.docx', 13, 16)]:
+    for dname, exp_imgs, exp_tabs in [('main_v22_en.docx', 17, 16), ('supplement_v22_en.docx', 13, 16)]:
         dp = V / dname
         check(f'DOCX_exists:{dname}', dp.is_file())
         if dp.is_file():
@@ -470,7 +496,7 @@ if IS_FULL_MANUSCRIPT:
             check(f'DOCX_title:{dname}', TITLE_V20 in all_p)
             check(f'DOCX_zero_modeled:{dname}', not re.search(r'\bmodeled\b', combined, re.I))
             check(f'DOCX_authors:{dname}', all(nm in all_p for nm in ['Xingwen Cao', 'Zhengguang Liu', 'Hailong Li', 'Haoran Zhang', 'Lingyue Wang', 'h.zhang@pku.edu.cn']) and 'zhengguangliu@ieee.org' not in all_p)
-            if dname == 'main_v21_en.docx':
+            if dname == 'main_v22_en.docx':
                 check('DOCX_coauthor_emails', all(em in all_p for em in ['xingwen_cao@pku.edu.cn', 'zhengguang.liu@manchester.ac.uk', 'hailong.li@mdu.se', 'wlingyue@xjufe.edu.cn']))
                 check('DOCX_acknowledgements_grants', all(g in all_p for g in ['Acknowledgements', '52472316, 52341203, and 52461160297', '2026D01C342', 'High-performance Computing Platform of Peking University']))
                 check('DOCX_github_zenodo_links', 'https://doi.org/10.5281/zenodo.24361422' in all_p and 'https://github.com/CAOXINGWEN/europe-biomethane-power-value' in all_p)
@@ -489,6 +515,6 @@ result = {
     'figure_exports': exports,
     'details': checks
 }
-(Q / 'v21_en_integrity_checks.json').write_text(json.dumps(result, ensure_ascii=False, indent=2))
+(Q / 'v22_en_integrity_checks.json').write_text(json.dumps(result, ensure_ascii=False, indent=2))
 print(json.dumps({k: v for k, v in result.items() if k not in ['details', 'figure_exports']}, ensure_ascii=False, indent=2))
 sys.exit(0 if result['passed'] else 1)

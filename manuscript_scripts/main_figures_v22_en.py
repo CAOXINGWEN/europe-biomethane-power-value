@@ -16,7 +16,7 @@ from scipy.interpolate import PchipInterpolator
 from matplotlib import colors
 from matplotlib.patches import Rectangle, Patch, FancyBboxPatch, PathPatch, Wedge, Circle
 from matplotlib.path import Path as MplPath
-from style_v21_en import (
+from style_v22_en import (
     plt, fig, ax, label, grid, yearaxis, band, laea, countrymap, export, read, read_json,
     C, YC, YC_WARM, SEQ, BLUE, WARM, DIV, INK, MUTED, GREY, GRID, MM, ribbon
 )
@@ -229,7 +229,9 @@ def fig1_trajectory():
         b.plot([y + 0.06, y + 0.06], [gy.min(), gy.max()], color=YC_WARM[y], lw=0.6, zorder=2)
         mu = v.mean()
         b.plot([y + 0.06, y + 0.06 + 0.58], [mu, mu], color=INK, lw=1.1, zorder=4)
-        b.text(y + 0.68, mu, f'{mu:.3f}', fontsize=7.0, va='center', ha='left', weight='bold', color=INK, zorder=6)
+        b.text(y + 0.68, mu + (0.012 if y in (2028, 2030) else 0.0), f'{mu:.3f}', fontsize=7.0,
+               va='center', ha='left', weight='bold', color=INK,
+               bbox=dict(facecolor='white', edgecolor='none', alpha=0.88, pad=0.35), zorder=6)
 
     # Overlay Legacy Food Waste (7.8 TWh_raw) and Existing Biogas Fleet (162 TWh_raw) trajectories for scale contrast
     b.plot(YEARS, pfw['D_mean'].to_numpy(), color=C['foodwaste'], ls='--', lw=1.15, marker='^', ms=3.2,
@@ -246,7 +248,7 @@ def fig1_trajectory():
     b.set_ylim(0.0, 1.10)
     b.set_xticks(YEARS)
     b.set_xlabel('Target year')
-    b.set_ylabel('Fossil fuel displaced\n(MWh per MWh raw biogas)')
+    b.set_ylabel('Fossil fuel displaced\n(MWh MWh$^{-1}$ raw biogas)')
     grid(b)
 
     # =========================================================================
@@ -298,7 +300,7 @@ def fig1_trajectory():
     c.axhline(0, color=INK, lw=0.75, zorder=3)
     c.set_xticks(range(4), ["'28→\n'30", "'30→\n'33", "'33→\n'35", 'Total\n28–35'])
     c.set_xlabel('Horizon interval')
-    c.set_ylabel('Cumulative ΔD (MWh/MWh)')
+    c.set_ylabel('Cumulative ΔD (MWh MWh$^{-1}$)')
     c.set_xlim(-0.58, 3.58)
     c.set_ylim(ymin_pts - 0.085, 0.04)
     grid(c)
@@ -330,7 +332,7 @@ def fig1_trajectory():
     d_ax.set_xlim(2028, 2035)
     d_ax.set_ylim(0.0, d_ymax)
     yearaxis(d_ax, short=True)
-    d_ax.set_ylabel('Displaced fossil fuel\n(MWh/MWh)')
+    d_ax.set_ylabel('Displaced fossil fuel\n(MWh MWh$^{-1}$)')
     d_ax.legend(loc='lower left', bbox_to_anchor=(-0.05, 1.005), ncol=2, fontsize=7.0, handlelength=0.85, columnspacing=0.75, labelspacing=0.14)
     grid(d_ax)
 
@@ -351,7 +353,7 @@ def fig1_trajectory():
     ins_top = max(80.0, float(bot_c.max()) * 1.32)
     ins.set_ylim(0, ins_top)
     ins.tick_params(labelsize=7.0, length=1.6, pad=1.2)
-    ins.text(0.98, 0.94, 'Coal & oil\n(kWh/MWh)', transform=ins.transAxes, fontsize=7.0, ha='right', va='top', color=MUTED, linespacing=1.02)
+    ins.text(0.98, 0.94, 'Coal & oil\n(kWh MWh$^{-1}$)', transform=ins.transAxes, fontsize=7.0, ha='right', va='top', color=MUTED, linespacing=1.02)
 
     # =========================================================================
     # --- e: Pathway net abatement & widening continental opportunity chasm ---
@@ -379,14 +381,14 @@ def fig1_trajectory():
     specs_e = [
         (pc['net_CNG_diesel_GWP100_mean'].to_numpy(), 'CNG / diesel', C['truck'], '-', 1.35, False, None, None),
         (pc['net_grid_GWP100_mean'].to_numpy(), 'Gas grid', C['inject'], '-', 1.85, True, None, None),
-        (pfw['net_site_GWP100_mean'].to_numpy(), 'Food-waste pwr', C['foodwaste'], '--', 1.15, False, None, None),
+        (pfw['net_site_GWP100_mean'].to_numpy(), 'Food-waste power', C['foodwaste'], '--', 1.15, False, None, None),
         (pfl['net_site_GWP100_mean'].to_numpy(), 'Biogas fleet', C['fleet'], ':', 1.25, False, None, None),
-        (pc['net_site_GWP100_mean'].to_numpy(), 'Central AD pwr', C['power'], '-', 1.85, True,
+        (pc['net_site_GWP100_mean'].to_numpy(), 'Central AD power', C['power'], '-', 1.85, True,
          pc['net_site_GWP100_min'].to_numpy(), pc['net_site_GWP100_max'].to_numpy()),
     ]
     # Repel right-side terminal labels dynamically so zero overlap occurs!
     raw_ends = [float(arr[-1]) for arr, *_ in specs_e]
-    from style_v21_en import repel
+    from style_v22_en import repel
     rep_ends = repel(raw_ends, 0.032)
     # Nudge Food-waste pwr clearly above the zero/curve cluster
     rep_ends[2] = max(rep_ends[2], 0.016)
@@ -411,7 +413,7 @@ def fig1_trajectory():
     e.set_xticks(YEARS)
     e.set_xticklabels(["'28", "'30", "'33", "'35"])
     e.set_xlabel('Target year')
-    e.set_ylabel('Net abatement\n(t CO$_2$e per MWh raw biogas)')
+    e.set_ylabel('Net abatement\n(t CO$_2$e MWh$^{-1}$ raw biogas)')
     grid(e)
 
     # =========================================================================
@@ -462,7 +464,7 @@ def fig1_trajectory():
     f_ax.set_yticks(ridge_ys, ["'28", "'30", "'33", "'35"])
     f_ax.set_xlim(vmin_f - 0.003, vmax_f + 0.003)
     f_ax.set_ylim(-0.26, 3.96)
-    f_ax.set_xlabel('Site-power net abatement\n(t CO$_2$e per MWh)')
+    f_ax.set_xlabel('Site-power net abatement\n(t CO$_2$e MWh$^{-1}$)')
     f_ax.set_ylabel('Target year', labelpad=1.8)
     f_ax.spines['left'].set_visible(False)
     f_ax.tick_params(axis='y', length=0, pad=2.5)
@@ -496,7 +498,7 @@ def fig1_trajectory():
     x_breach = _interp_crossing(xf_yr, m100, 2.5)
     if x_breach is not None:
         g.scatter([x_breach], [2.5], s=32, color='#B82E24', edgecolor='white', lw=0.7, zorder=6)
-        g.annotate(f'Crosses 2.5%\n({x_breach:.1f})', xy=(x_breach - 0.04, 2.58), xytext=(2030.85, 5.15),
+        g.annotate(f'Crosses 2.5%\n(~{int(round(x_breach))} interp.)', xy=(x_breach - 0.04, 2.58), xytext=(2030.75, 5.15),
                    fontsize=7.0, color='#962E24', weight='bold', ha='center', va='bottom', linespacing=1.02,
                    arrowprops=dict(arrowstyle='-|>', color='#962E24', lw=0.78, connectionstyle='arc3,rad=0.18', mutation_scale=6.5), zorder=6)
 
@@ -658,10 +660,11 @@ def fig2_mechanism():
         a.fill_between(xf, base, base + yy, color=col, lw=0, alpha=0.95)
         a.plot(xf, base + yy, color='white', lw=0.35)
         if rmat.loc[2035, k] >= 8.5:
-            a.text(2035.15, base[-1] + yy[-1] / 2.0, f'{rmat.loc[2035, k]:.0f}%', fontsize=7.0, va='center', ha='left')
+            a.text(2035.10, base[-1] + yy[-1] / 2.0, f'{rmat.loc[2035, k]:.0f}%', fontsize=7.0, va='center', ha='left')
         if rmat.loc[2028, k] >= 9.5:
             tc = 'white' if k in ('resp_gas', 'resp_coal_oil', 'resp_nuclear') else INK
-            a.text(2028.12, base[0] + yy[0] / 2.0, f'{rmat.loc[2028, k]:.0f}%', fontsize=7.0, va='center', ha='left', color=tc)
+            x_l = 2028.18 if k == 'resp_coal_oil' else 2028.14
+            a.text(x_l, base[0] + yy[0] / 2.0, f'{rmat.loc[2028, k]:.0f}%', fontsize=7.0, va='center', ha='left', color=tc)
         base = base + yy
     for y in YEARS:
         a.axvline(y, color='white', lw=0.6, ls=':')
@@ -699,7 +702,7 @@ def fig2_mechanism():
     b.set_xlim(0, 100)
     b.set_ylim(0, 240)
     b.set_xlabel('Site electricity sorted by price (%)')
-    b.set_ylabel('Counterfactual nodal price\n(EUR per MWh)')
+    b.set_ylabel('Counterfactual nodal price\n(EUR MWh$^{-1}$)')
     grid(b)
 
     # --- c: 2D Multiplicative Kaya iso-emission phase plane (s_f vs I_thermal) ---
@@ -717,8 +720,9 @@ def fig2_mechanism():
     for lv in [0.04, 0.08, 0.12, 0.16]:
         x_lv = lv / (0.40 * (it_hi - 0.008)) * 100.0
         if sf_lo + 4.0 <= x_lv <= sf_hi - 4.0:
-            c.text(x_lv, it_hi - 0.006, f'{lv:.2f}', fontsize=7.0, color='#7D5C4C', ha='center', va='top',
-                   bbox=dict(facecolor='white', edgecolor='none', alpha=0.72, pad=0.3), zorder=2)
+            lbl_lv = f'a={lv:.2f}' if np.isclose(lv, 0.04) else f'{lv:.2f}'
+            c.text(x_lv, it_hi - 0.006, lbl_lv, fontsize=7.0, color='#7D5C4C', ha='center', va='top',
+                   bbox=dict(facecolor='white', edgecolor='none', alpha=0.78, pad=0.3), zorder=2)
 
     mx_pts = fg['sf_pct'].to_numpy()
     my_pts = fg['it_eff'].to_numpy()
@@ -744,7 +748,7 @@ def fig2_mechanism():
     c.set_xlim(sf_lo, sf_hi)
     c.set_ylim(it_lo, it_hi)
     c.set_xlabel('Fossil response share $s_f$ (%)')
-    c.set_ylabel('Thermal intensity $I$\n(t CO$_2$e per MWh$_e$)')
+    c.set_ylabel('Thermal intensity $I$\n(t CO$_2$e MWh$_e^{-1}$)')
 
     # --- d: 36-weather ECDF exceedance curves for system response factor mu ---
     mu_be = (0.025 * RHO * GWP100_BIO) / 0.40  # 0.1215 t CO2e / MWhe
@@ -784,7 +788,7 @@ def fig2_mechanism():
     d_ax.set_xlim(mu_lo, mu_hi)
     d_ax.set_ylim(0, 108)
     d_ax.set_yticks([0, 25, 50, 75, 100])
-    d_ax.set_xlabel('System response factor $\\mu$\n(t CO$_2$e per MWh$_e$)')
+    d_ax.set_xlabel('System response factor $\\mu$\n(t CO$_2$e MWh$_e^{-1}$)')
     d_ax.set_ylabel('Cumulative weather\nshare (%)')
     grid(d_ax)
 
@@ -815,7 +819,7 @@ def fig2_mechanism():
     e.set_xlim(-0.55, 3.55)
     e.set_ylim(max(0.0, y_e_lo - 0.075), y_e_hi + 0.085)
     e.set_xlabel('Background (B) and fossil-cost (C) year')
-    e.set_ylabel('Fossil displaced $D$ (MWh/MWh)')
+    e.set_ylabel('Fossil displaced $D$ (MWh MWh$^{-1}$)')
     e.legend(handles=[Patch(facecolor=col_v28, alpha=0.55, edgecolor=col_v28, label='2028 VRE (V28)'),
                       Patch(facecolor=col_v35, alpha=0.55, edgecolor=col_v35, label='2035 VRE (V35)')],
              loc='lower left', bbox_to_anchor=(-0.03, 1.01), ncol=2, fontsize=7.0, handlelength=0.85, columnspacing=0.65)
@@ -836,7 +840,7 @@ def fig2_mechanism():
     cols_f = [
         ('vre_year', 'V\n(VRE)', C['green']),
         ('price_year', 'C\n(Cost)', C['sand']),
-        ('background_year', 'B\n(Back.)', C['blue']),
+        ('background_year', 'B\n(System)', C['blue']),
         ('net', 'Net\nΔD', '#8F281E'),
     ]
     for w_id in piv_sh.index:
@@ -870,7 +874,7 @@ def fig2_mechanism():
     f_ax.set_xlim(-0.55, 3.55)
     f_ax.set_ylim(y_f_lo, y_f_hi)
     f_ax.set_xlabel('Shapley driver (8 weathers)')
-    f_ax.set_ylabel('Shapley effect\n(MWh per MWh)')
+    f_ax.set_ylabel('Shapley effect\n(MWh MWh$^{-1}$)')
     grid(f_ax)
 
     # --- g: Horizontal split-sign half-violin + box Mobius interactions ---
@@ -923,7 +927,7 @@ def fig2_mechanism():
     g.set_yticks(row_ys, [x[1] for x in ifacs])
     g.set_xlim(g_lo, g_hi)
     g.set_ylim(-0.42, 3.76)
-    g.set_xlabel('Möbius interaction on $D$ (MWh/MWh)')
+    g.set_xlabel('Möbius interaction on $D$ (MWh MWh$^{-1}$)')
     g.spines['left'].set_visible(False)
     g.tick_params(axis='y', length=0, pad=3.0)
     grid(g, axis='x')
@@ -955,7 +959,7 @@ def fig2_mechanism():
     h.set_xlim(2027.65, 2035.4)
     h.set_ylim(0.02, max(0.58, float(base_h['max'].max()) + 0.08))
     yearaxis(h)
-    h.set_ylabel('Fossil displaced $D$\n(MWh per MWh)')
+    h.set_ylabel('Fossil displaced $D$\n(MWh MWh$^{-1}$)')
     h.legend(loc='lower left', bbox_to_anchor=(0.0, 0.01), fontsize=7.0, handlelength=1.15, labelspacing=0.14)
     grid(h)
 
@@ -987,7 +991,7 @@ def fig2_mechanism():
     h_ins.set_xlim(-0.55, 2.55)
     h_ins.set_ylim(ylo_i, yhi_i)
     h_ins.tick_params(labelsize=7.0, length=1.6, pad=1.2)
-    h_ins.set_ylabel('ΔD (kWh/MWh)', fontsize=7.0, labelpad=1.0)
+    h_ins.set_ylabel('ΔD (kWh MWh$^{-1}$)', fontsize=7.0, labelpad=1.0)
     h_ins.text(0.98, 1.03, 'Zoom: Control − Main (4-horizon mean)', transform=h_ins.transAxes, fontsize=7.0, weight='bold', color=MUTED, ha='right', va='bottom')
 
     for axis_obj, ltr in zip([a, b, c, d_ax, e, f_ax, g, h], 'abcdefgh'):
@@ -1027,7 +1031,7 @@ def fig3_spatial_scale():
     vmax_a = max(0.45, float(np.percentile(list(v35.values()), 96)))
     sm = countrymap(a, v35, cmap=BLUE, vmin=0.0, vmax=vmax_a, extent='pan_europe', aspect=0.84, target_wh=64.5 / 48.5)
     cb = f.colorbar(sm, cax=ax(f, 6.0, 61.0, 55.0, 2.3), orientation='horizontal')
-    cb.set_label('2035 fossil fuel displaced (MWh/MWh)', fontsize=7.0)
+    cb.set_label('2035 fossil fuel displaced (MWh MWh$^{-1}$)', fontsize=7.0)
     cb.ax.tick_params(labelsize=7.0)
     # Crisp non-overlapping callouts across Europe-30 (DE offset to North Sea to avoid any collision with PL)
     callouts_a = [
@@ -1073,7 +1077,7 @@ def fig3_spatial_scale():
     for cnt, dx, dy, use_arr in [
         ('PL', -0.045, 0.025, False), ('IT', -0.055, 0.015, False), ('CY', -0.045, -0.022, False),
         ('FR', 0.11, -0.032, True), ('SE', 0.025, 0.145, True),
-        ('DE', 0.115, 0.035, True), ('GB', -0.055, 0.055, True), ('ES', 0.04, 0.030, False),
+        ('DE', 0.145, 0.055, True), ('GB', -0.055, 0.055, True), ('ES', 0.04, 0.030, False),
     ]:
         if cnt in dw.index:
             xc, yc = float(dw.loc[cnt, 2028]), float(dw.loc[cnt, 2035])
@@ -1089,8 +1093,8 @@ def fig3_spatial_scale():
                        ha='left' if dx > 0 else 'right', va='center', zorder=5)
     b.set_xlim(0.0, x_max_b)
     b.set_ylim(-0.03, y_max_b)
-    b.set_xlabel('2028 fossil displaced (MWh/MWh)')
-    b.set_ylabel('2035 fossil displaced (MWh/MWh)')
+    b.set_xlabel('2028 fossil displaced (MWh MWh$^{-1}$)')
+    b.set_ylabel('2035 fossil displaced (MWh MWh$^{-1}$)')
     lg_bins = [('before 2028', '<28'), ('2028–2030', '28–30'), ('2030–2033', '30–33'),
                ('2033–2035', '33–35'), ('after 2035', '>35')]
     b.legend(
@@ -1200,9 +1204,9 @@ def fig3_spatial_scale():
                  color='#116A5B', ha='right', va='bottom', linespacing=1.02,
                  bbox=dict(facecolor='white', edgecolor='none', alpha=0.88, pad=0.25), zorder=6)
 
-    # Identical 1:1 horizontal scale on both wings (0 to 0.71) to eliminate visual scale distortion
-    e_left.set_xlim(0.71, 0.0)
-    e_right.set_xlim(0.0, 0.71)
+    # Identical 1:1 horizontal scale on both wings (0 to 0.70) to eliminate visual scale distortion
+    e_left.set_xlim(0.70, 0.0)
+    e_right.set_xlim(0.0, 0.70)
     for ax_e in (e_left, e_right):
         ax_e.set_ylim(7.58, -0.58)
         grid(ax_e, 'x')
@@ -1211,11 +1215,11 @@ def fig3_spatial_scale():
     e_left.spines['right'].set_linewidth(0.55)
     e_left.spines['right'].set_color(INK)
     e_left.set_yticks([])
-    e_left.set_xticks([0.0, 0.25, 0.50], ['0', '0.25', '0.50'])
+    e_left.set_xticks([0.0, 0.25, 0.50, 0.70], ['0', '0.25', '0.50', '0.70'])
 
     e_right.spines['left'].set_linewidth(0.55)
     e_right.set_yticks([])
-    e_right.set_xticks([0.0, 0.25, 0.50], ['0', '0.25', '0.50'])
+    e_right.set_xticks([0.0, 0.25, 0.50, 0.70], ['0', '0.25', '0.50', '0.70'])
 
     e_left.text(0.50, 1.03, '2028 (8 weathers)', transform=e_left.transAxes, fontsize=7.0, weight='bold', color='#1D3B5A', ha='center', va='bottom')
     e_right.text(0.50, 1.03, '2035 (8 weathers)', transform=e_right.transAxes, fontsize=7.0, weight='bold', color='#8F281E', ha='center', va='bottom')
@@ -1235,7 +1239,7 @@ def fig3_spatial_scale():
     for idx_t, t_lb in enumerate(tier_labs):
         e_left.text(x_spine_rel, idx_t, t_lb, transform=e_left.get_yaxis_transform(),
                     fontsize=7.0, color=INK, ha='center', va='center', clip_on=False)
-    e_left.text(x_spine_rel, -0.19, 'Unit fossil fuel displaced $D$ (MWh per MWh raw biogas)',
+    e_left.text(x_spine_rel, -0.19, 'Unit fossil fuel displaced $D$ (MWh MWh$^{-1}$ raw biogas)',
                 transform=e_left.transAxes, fontsize=7.2, color=INK, ha='center', va='top', clip_on=False)
 
     # --- f (g_w): National supply weight shift across FoodWaste, Fleet & Central AD ---
@@ -1278,7 +1282,7 @@ def fig3_spatial_scale():
     g_2x2.set_xticks(range(4), [x[1] for x in cells_g])
     g_2x2.set_xlabel('Spatial mix / total (TWh raw)')
     g_2x2.set_ylim(max(0.05, all_g2.min() - 0.025), all_g2.max() + 0.038)
-    g_2x2.set_ylabel('2035 fossil displaced\n(MWh per MWh raw)')
+    g_2x2.set_ylabel('2035 fossil displaced\n(MWh MWh$^{-1}$ raw)')
     grid(g_2x2)
 
     # --- h: 2D Spatial-Lock-In vs Volume-Scale Phase Plane (ALL 36 Weather Years, Fleet & Central AD!) ---
@@ -1307,8 +1311,8 @@ def fig3_spatial_scale():
 
     h.set_xlim(0.0, lim_x)
     h.set_ylim(0.0, lim_y)
-    h.set_xlabel('Spatial drop $|\\phi_{\\rm mix}|$ (MWh/MWh)')
-    h.set_ylabel('Scale drop $|\\phi_{\\rm vol}|$\n(MWh/MWh)')
+    h.set_xlabel('Spatial drop $|\\phi_{\\rm mix}|$ (MWh MWh$^{-1}$)')
+    h.set_ylabel('Scale drop $|\\phi_{\\rm vol}|$\n(MWh MWh$^{-1}$)')
     h.legend(loc='upper left', fontsize=7.0, handletextpad=0.2, labelspacing=0.14, frameon=True,
              facecolor='white', edgecolor='none', framealpha=0.86)
 
@@ -1380,7 +1384,7 @@ def fig4_boundaries():
     c.set_ylabel('Methane intensity (%)')
     cb_c = f.colorbar(im_c, cax=ax(f, 13.5, 83.8, 43.5, 2.0), orientation='horizontal')
     cb_c.set_ticks([-0.04, 0.0, 0.08, 0.16])
-    cb_c.set_label('2035 net abatement (t/MWh)', fontsize=7.0)
+    cb_c.set_label('2035 net abatement (t CO$_2$e MWh$^{-1}$)', fontsize=7.0)
     cb_c.ax.tick_params(labelsize=7.0)
 
     # --- b: Elongated 2x2 Europe-30 Map Quartet of national h* (2028-2035), right-aligned with f & h ---
@@ -1406,8 +1410,8 @@ def fig4_boundaries():
         if y == 2035:
             for c_k, lon_k, lat_k, off_k in [
                 ('FR', 2.4, 46.6, (-8.8, 45.2)),
-                ('DE', 10.3, 51.1, (1.2, 57.5)),
-                ('PL', 19.3, 52.1, (28.0, 55.5)),
+                ('DE', 10.3, 51.1, (0.8, 58.8)),
+                ('PL', 19.3, 52.1, (29.2, 56.5)),
                 ('IT', 12.6, 42.6, (22.0, 40.0)),
             ]:
                 if c_k in t:
@@ -1447,7 +1451,7 @@ def fig4_boundaries():
     d_ax.set_xlim(-0.48, 2.50)
     d_ax.set_ylim(-0.032, 0.235)
     d_ax.set_xlabel('Effective heat use (%)')
-    d_ax.set_ylabel('2035 net abatement\n(t CO$_2$e per MWh)')
+    d_ax.set_ylabel('2035 net abatement\n(t CO$_2$e MWh$^{-1}$)')
     d_ax.legend(handles=[
         Patch(facecolor=C['teal'], alpha=0.55, edgecolor=C['teal'], label='90% gas boiler'),
         Patch(facecolor=C['blue'], alpha=0.55, edgecolor=C['blue'], label='COP 3 heat pump'),
@@ -1472,7 +1476,7 @@ def fig4_boundaries():
     e.axvline(0, color=INK, lw=0.6)
     e.set_yticks(range(len(pkgs_e)), [x[1] for x in pkgs_e])
     e.invert_yaxis()
-    e.set_xlabel('2035 site net abatement\n(t CO$_2$e per MWh)')
+    e.set_xlabel('2035 site net abatement\n(t CO$_2$e MWh$^{-1}$)')
     grid(e, 'x')
 
     # --- f: Grouped heat-tier x co-credit packages vs Gas grid parity ---
@@ -1508,7 +1512,7 @@ def fig4_boundaries():
     f_ax.set_xlim(-0.52, 3.52)
     f_ax.set_ylim(-0.032, 0.235)
     f_ax.set_xlabel('Effective heat use (%)')
-    f_ax.set_ylabel('2035 net abatement (t/MWh)')
+    f_ax.set_ylabel('2035 net abatement (t CO$_2$e MWh$^{-1}$)')
     f_ax.legend(loc='upper left', bbox_to_anchor=(-0.02, 0.84), fontsize=7.0, handlelength=0.85, labelspacing=0.16)
     grid(f_ax)
 
@@ -1571,7 +1575,7 @@ def fig4_boundaries():
     rm_gain = rm_ab[3] - rm_ab[0]
     ad_gain = ad_ab[3] - ad_ab[0]
     h.barh(yh - 0.28, fl_ab, height=0.22, color=C['fleet'], alpha=0.88, label=f'Existing fleet (+{fl_gain:.0f} Mt)')
-    h.barh(yh,        rm_ab, height=0.22, color=C['inject'], alpha=0.90, label=f'Illust. ramp (+{rm_gain:.0f} Mt)')
+    h.barh(yh,        rm_ab, height=0.22, color=C['inject'], alpha=0.90, label=f'Illustrative ramp (+{rm_gain:.0f} Mt)')
     h.barh(yh + 0.28, ad_ab, height=0.22, color='#9BBBC7', alpha=0.85, edgecolor='#527382', lw=0.35, label=f'Potential ceiling (+{ad_gain:.0f} Mt)')
     xmax_h = max(ad_ab) * 1.24
     for i_h in range(len(strats_h)):
