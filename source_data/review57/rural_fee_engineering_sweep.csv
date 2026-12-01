@@ -1,0 +1,13 @@
+capex_EUR_per_Nm3h,annual_hours,LHV_MWh_per_Nm3,life_years,WACC,FOM_fraction,levelized_fee_EUR_per_MWh,implied_capex_for_20EUR_per_MWh,provenance
+4700.0,4000.0,0.0108,25,0.07,0.02,11.511792382803897,8165.539898062743,4700: BIP TF4.4 2024 p14 historical threshold; other capex/FLH/WACC/FOM/LHV are declared engineering scenarios
+4700.0,6000.0,0.0108,25,0.07,0.02,7.674528255202598,12248.309847094115,4700: BIP TF4.4 2024 p14 historical threshold; other capex/FLH/WACC/FOM/LHV are declared engineering scenarios
+4700.0,8000.0,0.0108,25,0.07,0.02,5.755896191401948,16331.079796125487,4700: BIP TF4.4 2024 p14 historical threshold; other capex/FLH/WACC/FOM/LHV are declared engineering scenarios
+10000.0,4000.0,0.0108,25,0.07,0.02,24.49317528256148,8165.539898062743,4700: BIP TF4.4 2024 p14 historical threshold; other capex/FLH/WACC/FOM/LHV are declared engineering scenarios
+10000.0,6000.0,0.0108,25,0.07,0.02,16.328783521707656,12248.309847094115,4700: BIP TF4.4 2024 p14 historical threshold; other capex/FLH/WACC/FOM/LHV are declared engineering scenarios
+10000.0,8000.0,0.0108,25,0.07,0.02,12.24658764128074,16331.079796125487,4700: BIP TF4.4 2024 p14 historical threshold; other capex/FLH/WACC/FOM/LHV are declared engineering scenarios
+15000.0,4000.0,0.0108,25,0.07,0.02,36.73976292384222,8165.539898062743,4700: BIP TF4.4 2024 p14 historical threshold; other capex/FLH/WACC/FOM/LHV are declared engineering scenarios
+15000.0,6000.0,0.0108,25,0.07,0.02,24.493175282561484,12248.309847094115,4700: BIP TF4.4 2024 p14 historical threshold; other capex/FLH/WACC/FOM/LHV are declared engineering scenarios
+15000.0,8000.0,0.0108,25,0.07,0.02,18.36988146192111,16331.079796125487,4700: BIP TF4.4 2024 p14 historical threshold; other capex/FLH/WACC/FOM/LHV are declared engineering scenarios
+20000.0,4000.0,0.0108,25,0.07,0.02,48.98635056512296,8165.539898062743,4700: BIP TF4.4 2024 p14 historical threshold; other capex/FLH/WACC/FOM/LHV are declared engineering scenarios
+20000.0,6000.0,0.0108,25,0.07,0.02,32.65756704341531,12248.309847094115,4700: BIP TF4.4 2024 p14 historical threshold; other capex/FLH/WACC/FOM/LHV are declared engineering scenarios
+20000.0,8000.0,0.0108,25,0.07,0.02,24.49317528256148,16331.079796125487,4700: BIP TF4.4 2024 p14 historical threshold; other capex/FLH/WACC/FOM/LHV are declared engineering scenarios

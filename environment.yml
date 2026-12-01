@@ -1,4 +1,4 @@
-name: europe-biomethane-v19
+name: europe-biogas-power
 channels:
   - conda-forge
 dependencies:

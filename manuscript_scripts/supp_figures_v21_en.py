@@ -1,4 +1,4 @@
-"""Extended Data Figures 1-10 (figED1 to figED10) and Supplementary Fig. S1 for manuscript v19_en (Europe-30 / 46-zone V39).
+"""Extended Data Figures 1-10 (figED1 to figED10) and Supplementary Fig. S1 for manuscript v20_en (Europe-30 / 46-zone).
 Strict compliance with AGENTS.md: zero lollipop charts, descriptive panel titles in captions only, >= 7 pt labels, outside=0.
 """
 from __future__ import annotations
@@ -16,7 +16,7 @@ from scipy.ndimage import zoom
 from matplotlib import colors
 from matplotlib.ticker import FuncFormatter, LogLocator, NullFormatter
 from matplotlib.patches import Rectangle, FancyArrowPatch, Patch, Ellipse, Polygon
-from style_v19_en import (
+from style_v21_en import (
     plt, fig, ax, label, grid, yearaxis, band, textheat, repel, laea,
     countrymap, export, read, read_json, C, YC, YC_WARM, SEQ, BLUE, WARM, DIV,
     INK, MUTED, GREY, GRID, FIG, QA, SD, V, SOURCES, ribbon
@@ -31,6 +31,12 @@ GWP20_BIO = 79.7
 def read52(name: str) -> pd.DataFrame:
     p = SD / 'site52' / f'{name}.csv'
     SOURCES[f'site52/{p.name}'] = hashlib.sha256(p.read_bytes()).hexdigest()
+    return pd.read_csv(p)
+
+
+def read57(name: str) -> pd.DataFrame:
+    p = SD / 'review57' / f'{name}.csv'
+    SOURCES[f'review57/{p.name}'] = hashlib.sha256(p.read_bytes()).hexdigest()
     return pd.read_csv(p)
 
 
@@ -139,34 +145,50 @@ def ed1_system_resources():
     d.set_xticks(xd, ['Low', 'Central', 'High'])
     d.set_ylim(0, 1180)
     d.set_xlabel('JRC ENSPRESO scenario (2035)')
-    d.set_ylabel('Europe-30 supply (TWh yr$^{-1}$)')
+    d.set_ylabel('Deliverable supply (TWh yr$^{-1}$)')
     d.legend(loc='upper left', fontsize=7.0, handlelength=0.85, labelspacing=0.16)
     grid(d)
 
-    # --- e: Scope comparison (Legacy-15 FoodWaste vs Observed Fleet vs EU-27 vs Europe-30 AD vs Bio-SNG) ---
+    # --- e: Harmonized Raw-Biogas vs Deliverable-Biomethane Scope Comparison (P0-1) ---
+    k_raw = 0.9408
+    k_sng = 0.96
     eu30_c35 = float(s35.loc['Central', 'sustainable_ad_TWh'])
     eu27_c35 = float(scope[(scope.scope == 'EU27') & (scope.scenario == 'Central') & (scope.year == 2035)]['sustainable_ad_TWh'].iloc[0])
-    fl30 = float(s35.loc['Central', 'observed_fleet_fuel_2023_TWh'])
-    all30 = float(s35.loc['Central', 'observed_all_biogases_2023_TWh'])
-    sng30 = float(s35.loc['Central', 'total_with_biosng_TWh'])
+    fl30_raw = float(s35.loc['Central', 'observed_fleet_fuel_2023_TWh'])
+    all30_raw = float(s35.loc['Central', 'observed_all_biogases_2023_TWh'])
+    sng30_deliv = float(s35.loc['Central', 'total_with_biosng_TWh'])
+    woody30_deliv = sng30_deliv - eu30_c35
+    sng30_raw = eu30_c35 / k_raw + woody30_deliv / k_sng
+    # (label, deliverable_CH4_TWh, plant_gate_raw_TWh, color)
     bars_e = [
-        ('Food waste\n(15 nations)', 7.30, C['foodwaste']),
-        ('Biogas fleet\n(2023, 30)', fl30, C['fleet']),
-        ('All biogas\n(2023, 30)', all30, C['blue']),
-        ('EU-27 AD\n(2035)', eu27_c35, C['teal']),
-        ('Europe-30 AD\n(2035)', eu30_c35, C['inject']),
-        ('AD+Bio-SNG\n(2035)', sng30, C['woody']),
+        ('Food waste\n(15 nations)', 7.30, 7.30 / k_raw, C['foodwaste']),
+        ('Biogas fleet\n(2023, 30)', fl30_raw * k_raw, fl30_raw, C['fleet']),
+        ('All biogas\n(2023, 30)', all30_raw * k_raw, all30_raw, C['blue']),
+        ('EU-27 AD\n(2035)', eu27_c35, eu27_c35 / k_raw, C['teal']),
+        ('Europe-30 AD\n(2035)', eu30_c35, eu30_c35 / k_raw, C['inject']),
+        ('AD+Bio-SNG\n(2035)', sng30_deliv, sng30_raw, C['woody']),
     ]
     ye = np.arange(len(bars_e))
-    e.barh(ye, [x[1] for x in bars_e], height=0.60, color=[x[2] for x in bars_e], alpha=0.88)
-    for i_e, (_, vv, vc) in enumerate(bars_e):
-        e.text(vv + 10.0, i_e, f'{vv:.1f}', fontsize=7.0, va='center', ha='left', weight='bold', color=vc)
-    e.axvline(349.0, color=MUTED, ls='--', lw=0.75)
-    e.text(355.0, 0.3, 'REPowerEU\n35 bcm', fontsize=7.0, color=MUTED, va='top', ha='left')
+    deliv_vals = [x[1] for x in bars_e]
+    raw_vals = [x[2] for x in bars_e]
+    loss_vals = [r_v - d_v for d_v, r_v in zip(deliv_vals, raw_vals)]
+    e.barh(ye, deliv_vals, height=0.60, color=[x[3] for x in bars_e], alpha=0.88, edgecolor='white', lw=0.35, zorder=2)
+    e.barh(ye, loss_vals, left=deliv_vals, height=0.60, color=[x[3] for x in bars_e], alpha=0.28,
+           edgecolor=[x[3] for x in bars_e], hatch='////', lw=0.45, zorder=2)
+    for i_e, (_, dv, rv, vc) in enumerate(bars_e):
+        lbl_e = f'{rv:.1f} ({dv:.1f})' if rv < 20 else f'{rv:.0f} ({dv:.0f})'
+        e.text(rv + 10.0, i_e, lbl_e, fontsize=7.0, va='center', ha='left', weight='bold', color=vc)
+    e.axvline(349.0, color=MUTED, ls='--', lw=0.75, zorder=1)
+    e.text(358.0, 0.05, 'REPowerEU\n35 bcm CH$_4$', fontsize=7.0, color=MUTED, va='top', ha='left')
+    e.legend(handles=[
+        Patch(facecolor=C['inject'], alpha=0.88, edgecolor='white', label='Deliverable CH$_4$'),
+        Patch(facecolor=C['inject'], alpha=0.28, edgecolor=C['inject'], hatch='////', label='Upgrading loss (1\u2212K)'),
+    ], loc='lower left', bbox_to_anchor=(-0.06, 1.01), ncol=2, fontsize=7.0, handlelength=0.85,
+             columnspacing=0.65, handletextpad=0.32, frameon=False)
     e.set_yticks(ye, [x[0] for x in bars_e])
     e.invert_yaxis()
-    e.set_xlim(0, 710)
-    e.set_xlabel('Annual biomethane / biogas (TWh yr$^{-1}$)')
+    e.set_xlim(0, 825)
+    e.set_xlabel('Raw biogas (deliverable CH$_4$, TWh yr$^{-1}$)')
     grid(e, 'x')
 
     # --- f: Top-10 Countries 2035 Feedstock Breakdown ---
@@ -180,7 +202,7 @@ def ed1_system_resources():
     f_ax.set_yticks(yf, ['UK' if k == 'GB' else k for k in r35.country_code])
     f_ax.invert_yaxis()
     f_ax.set_xlim(0, float(lf.max()) * 1.15)
-    f_ax.set_xlabel('2035 Central AD (TWh yr$^{-1}$)')
+    f_ax.set_xlabel('2035 deliverable AD (TWh yr$^{-1}$)')
     grid(f_ax, 'x')
 
     # --- g: Europe-30 2035 Central Sustainable AD Choropleth ---
@@ -188,16 +210,16 @@ def ed1_system_resources():
     vals_m = {('UK' if k == 'GB' else k): float(v) for k, v in r35_all['sustainable_ad_TWh'].to_dict().items()}
     sm = countrymap(g, vals_m, cmap=BLUE, vmin=0.0, vmax=max(vals_m.values()), extent='pan_europe', aspect=0.78, target_wh=78.0 / 47.0)
     cb_g = f.colorbar(sm, cax=ax(f, 8, 171, 64, 2.4), orientation='horizontal')
-    cb_g.set_label('2035 Central sustainable AD (TWh yr$^{-1}$)', fontsize=7.0)
+    cb_g.set_label('2035 Central deliverable AD (TWh yr$^{-1}$)', fontsize=7.0)
     cb_g.ax.tick_params(labelsize=7.0)
 
-    # --- h: 2035 Central AD vs Observed 2023 Biogas Power Fleet across Top-12 Countries ---
+    # --- h: 2035 Central AD vs Observed 2023 Biogas Power Fleet (Harmonized Plant-Gate Raw Biogas!) ---
     top12 = r35_all.sort_values('sustainable_ad_TWh', ascending=False).head(12)
     xh = np.arange(len(top12))
-    h.bar(xh - 0.19, top12['sustainable_ad_TWh'], width=0.36, color=C['inject'], alpha=0.88, label='2035 Central AD')
-    h.bar(xh + 0.19, top12['fleet_fuel_TWh'], width=0.36, color=C['fleet'], alpha=0.88, label='2023 biogas power fleet')
+    h.bar(xh - 0.19, top12['sustainable_ad_TWh'] / k_raw, width=0.36, color=C['inject'], alpha=0.88, label='2035 Central AD (raw)')
+    h.bar(xh + 0.19, top12['fleet_fuel_TWh'], width=0.36, color=C['fleet'], alpha=0.88, label='2023 biogas fleet (raw)')
     h.set_xticks(xh, ['UK' if k == 'GB' else k for k in top12.index])
-    h.set_ylabel('Annual fuel (TWh yr$^{-1}$)')
+    h.set_ylabel('Raw biogas (TWh yr$^{-1}$)')
     h.set_xlabel('Top-12 Europe-30 countries')
     h.legend(loc='upper right', fontsize=7.0, handlelength=0.9)
     grid(h)
@@ -208,14 +230,18 @@ def ed1_system_resources():
 def ed2_weather_methane():
     pbw = read('portfolios_by_weather')
     cf = read('counterfactual_46zones')
+    sv_bw = read57('slow_vre_reanalysis_by_weather')
+    sv_sum = read57('slow_vre_reanalysis_summary').set_index('scenario')
 
     dc = pbw[pbw.tag == 'Central'].copy()
-    f = fig(188)
-    a = ax(f, 13.5, 9.0, 125.0, 36.0)
-    b = ax(f, 13.5, 70.5, 73.5, 45.5)
-    c = ax(f, 105.5, 70.5, 73.0, 45.5)
-    d_ax = ax(f, 13.5, 133.5, 69.0, 45.5)
-    e = ax(f, 105.5, 133.5, 73.0, 45.5)
+    f = fig(196)
+    a = ax(f, 13.5, 6.5, 125.0, 27.5)
+    b = ax(f, 13.5, 59.0, 73.5, 33.5)
+    c = ax(f, 105.5, 59.0, 73.0, 33.5)
+    d_ax = ax(f, 13.5, 106.5, 69.0, 33.5)
+    e = ax(f, 105.5, 106.5, 73.0, 33.5)
+    f_ax = ax(f, 13.5, 154.5, 73.5, 30.5)
+    g_ax = ax(f, 105.5, 154.5, 73.0, 30.5)
 
     # --- a: 4-horizon x 36-weather ensemble matrix + docked horizon distribution strip ---
     mat = dc.pivot(index='year', columns='weather', values='D').loc[YEARS]
@@ -235,7 +261,7 @@ def ed2_weather_methane():
     strat_w = [3, 6, 9, 11, 20, 23, 28, 33]
     a.scatter([w - 0.5 for w in strat_w], [-0.14] * len(strat_w), marker='v', s=11,
               color=INK, lw=0, clip_on=False, zorder=5)
-    cb = f.colorbar(im, cax=ax(f, 13.5, 56.0, 125.0, 2.3), orientation='horizontal')
+    cb = f.colorbar(im, cax=ax(f, 13.5, 43.5, 125.0, 2.0), orientation='horizontal')
     cb.set_label('Incremental fossil-fuel displacement D (MWh per MWh raw biogas)', fontsize=7.0)
     cb.ax.tick_params(labelsize=7.0)
 
@@ -419,7 +445,7 @@ def ed2_weather_methane():
         ('4.2% CH$_4$ loss', dc, 'avoided_GWP100', -0.042 * RHO * GWP100_BIO),
         ('AD + Bio-SNG', pbw[pbw.tag == 'AllBioSNG'], 'avoided_GWP100', -0.025 * RHO * GWP100_BIO),
         ('Biogas fleet', pbw[pbw.tag == 'Fleet'], 'avoided_GWP100', -0.025 * RHO * GWP100_BIO),
-        ('Food waste (7.3)', pbw[pbw.tag == 'Legacy15_FoodWaste'], 'avoided_GWP100', -0.025 * RHO * GWP100_BIO),
+        ('Food waste (7.8)', pbw[pbw.tag == 'Legacy15_FoodWaste'], 'avoided_GWP100', -0.025 * RHO * GWP100_BIO),
         ('Heat h = 25%', dc, 'avoided_GWP100', 0.25 * heat_c - 0.025 * RHO * GWP100_BIO),
         ('1.0% CH$_4$ loss', dc, 'avoided_GWP100', -0.010 * RHO * GWP100_BIO),
     ]
@@ -450,20 +476,63 @@ def ed2_weather_methane():
     e.set_xlabel(f'Zero-crossing horizon (spine: Central {base_yr:.1f})')
     grid(e, 'x')
 
-    finish(f, [a, b, c, d_ax, e], 'figED2_weather_methane')
+    # --- f & g: Paired 8-weather slower renewable buildout (50% VRE growth) & 2028 baseline ---
+    sc_ord = [
+        ('2028_NationalTrends', '2028\nNat. Trends', C['blue']),
+        ('2035_NationalTrends', '2035\nNat. Trends', C['power']),
+        ('2035_half_VRE_growth', '2035\nHalf VRE', C['sand']),
+    ]
+    x_sv = np.arange(len(sc_ord))
+    rng_sv = np.random.default_rng(21)
+    for i_sv, (sk, slab, scol) in enumerate(sc_ord):
+        sub_sv = sv_bw[sv_bw.scenario == sk]
+        jit_sv = rng_sv.uniform(-0.14, 0.14, len(sub_sv))
+        m_d = float(sv_sum.loc[sk, 'D'])
+        m_gap = float(sv_sum.loc[sk, 'gap'])
+        f_ax.bar(i_sv, m_d, width=0.52, color=scol, alpha=0.80, edgecolor=scol, lw=0.6, zorder=2)
+        f_ax.scatter(i_sv + jit_sv, sub_sv['D'].to_numpy(), s=13, facecolor='white', edgecolor=INK, lw=0.55, zorder=4)
+        f_ax.text(i_sv, float(sub_sv['D'].max()) + 0.018, f'{m_d:.3f}', fontsize=7.0, weight='bold',
+                  color=scol, ha='center', va='bottom', zorder=5)
+
+        col_g = C['inject'] if sk == '2035_NationalTrends' else scol
+        g_ax.bar(i_sv, m_gap, width=0.52, color=col_g, alpha=0.80, edgecolor=col_g, lw=0.6, zorder=2)
+        g_ax.scatter(i_sv + jit_sv, sub_sv['gap'].to_numpy(), s=13, facecolor='white', edgecolor=INK, lw=0.55, zorder=4)
+        g_ax.text(i_sv, float(sub_sv['gap'].max()) + 0.008, f'+{m_gap:.3f}', fontsize=7.0, weight='bold',
+                  color=col_g, ha='center', va='bottom', zorder=5)
+
+    f_ax.set_xticks(x_sv, [x[1] for x in sc_ord])
+    f_ax.set_ylim(0.0, 0.58)
+    f_ax.set_yticks([0.0, 0.2, 0.4])
+    f_ax.set_ylabel('Fossil displacement $D$\n(MWh per MWh raw)')
+    f_ax.text(0.97, 0.94, 'Paired n = 8 weather years', transform=f_ax.transAxes,
+              fontsize=7.0, color=MUTED, ha='right', va='top')
+    grid(f_ax)
+
+    g_ax.set_xticks(x_sv, [x[1] for x in sc_ord])
+    g_ax.set_ylim(0.0, 0.245)
+    g_ax.set_yticks([0.0, 0.08, 0.16, 0.24])
+    g_ax.set_ylabel('Grid minus power\n(t CO$_2$e per MWh raw)')
+    g_ax.text(0.03, 0.94, 'Pipeline leads in 8/8 yr', transform=g_ax.transAxes,
+              fontsize=7.0, color='#125C55', weight='bold', ha='left', va='top')
+    grid(g_ax)
+
+    finish(f, [a, b, c, d_ax, e, f_ax, g_ax], 'figED2_weather_methane')
 
 
 def ed3_flexible_reserve():
     d = read('reserve')
     v = read('reserve_diverted')
     ps = read('portfolio_trajectory_summary')
+    pbw = read('portfolios_by_weather')
+    flx = read('flex_chp_by_weather')
     u_inj = ps[ps.tag == 'Central'].set_index('year')['net_grid_GWP100_mean']
     f = fig(188)
     a = ax(f, 15, 9, 86, 46)
     b = ax(f, 116, 9, 62, 46)
     c = ax(f, 15, 72, 82, 45)
     d_ax = ax(f, 107, 72, 71, 45)
-    e = ax(f, 15, 134, 163, 42)
+    e = ax(f, 15, 134, 73, 42)
+    f_p = ax(f, 104, 134, 74, 42)
 
     d['dEENS_GWh'] = d.dEENS / 1000.0
     for i, y in enumerate(YEARS):
@@ -594,19 +663,66 @@ def ed3_flexible_reserve():
         e.annotate('', xy=(i_e + 0.02, vg.mean()), xytext=(i_e + 0.02, vp.mean()),
                    arrowprops=dict(arrowstyle='->', lw=0.8, color=C['teal']), zorder=5)
         e.text(i_e + 0.04, (vg.mean() + vp.mean()) / 2.0, f'+{gain_e:.3f}', fontsize=7.0, va='center', ha='left', color='#0E5A4D', weight='bold')
-    e.set_xticks(range(4), [str(y) for y in YEARS])
-    e.set_xlim(-0.52, 3.52)
-    e.set_ylim(-0.032, 0.228)
+    e.set_xticks(range(4), ["'28", "'30", "'33", "'35"])
+    e.set_xlim(-0.52, 3.55)
+    e.set_ylim(-0.032, 0.232)
     e.set_xlabel('Target year')
     e.set_ylabel('Net abatement\n(t CO$_2$e per MWh)')
     e.legend(handles=[
-        Patch(facecolor=C['power'], alpha=0.55, edgecolor=C['power'], label='Power-only accounting (uncalled gas idle)'),
-        Patch(facecolor=C['teal'], alpha=0.55, edgecolor=C['teal'], label='Power + uncalled reserve gas routed to grid'),
-        plt.Line2D([0], [0], color=C['inject'], ls='--', marker='s', ms=3.0, label='100% gas-grid injection'),
-    ], loc='center right', bbox_to_anchor=(0.99, 0.60), fontsize=7.0, handlelength=1.1, labelspacing=0.18)
+        Patch(facecolor=C['power'], alpha=0.55, edgecolor=C['power'], label='Uncalled idle'),
+        Patch(facecolor=C['teal'], alpha=0.55, edgecolor=C['teal'], label='Uncalled to grid'),
+        plt.Line2D([0], [0], color=C['inject'], ls='--', marker='s', ms=2.8, label='100% gas grid'),
+    ], loc='upper right', bbox_to_anchor=(0.99, 0.78), fontsize=7.0, handlelength=0.95, labelspacing=0.14,
+             frameon=True, facecolor='white', edgecolor='none', framealpha=0.88)
     grid(e)
 
-    finish(f, [a, b, c, d_ax, e], 'figED3_flexible_reserve')
+    # --- f: 46-zone 2035 Price-Responsive Flexible Biogas CHP vs Baseload & Gas Grid (P1-1) ---
+    rep_w = [3, 6, 9, 11, 20, 23, 28, 33]
+    flx35 = flx[flx.year == 2035]
+    tiers_f = [
+        ('1×\nbase', None),
+        ('2×\n24 h', '2x_24h'),
+        ('3×\n48 h', '3x_48h'),
+        ('4×\n168 h', '4x_168h'),
+    ]
+    xf = np.arange(len(tiers_f))
+    bw_f = 0.34
+    rng_f = np.random.default_rng(56)
+    f_p.axhline(0.0, color=INK, lw=0.6, zorder=1)
+    grid35_ref = float(u_inj.loc[2035])
+    f_p.axhline(grid35_ref, color=C['inject'], ls='--', lw=0.95, zorder=2)
+    f_p.text(0.02, grid35_ref + 0.006, f'Gas grid: +{grid35_ref:.3f}', fontsize=7.0, color=C['inject'], weight='bold', va='bottom', ha='left')
+    for idx_t, (tlab, suf) in enumerate(tiers_f):
+        for dx_f, port_k, col_f, lab_f in [
+            (-0.18, 'Fleet', C['fleet'], 'Fleet (162 TWh)'),
+            (0.18, 'Central', C['power'], 'Central (475 TWh)'),
+        ]:
+            if suf is None:
+                arr = pbw[(pbw.tag == port_k) & (pbw.year == 2035) & (pbw.weather.isin(rep_w))]['net_site_GWP100_25'].to_numpy()
+            else:
+                arr = flx35[flx35.tag == f'{port_k}_Flex_{suf}']['net_site_GWP100_25'].to_numpy()
+            mu_v = float(arr.mean())
+            px_f = idx_t + dx_f
+            f_p.bar(px_f, mu_v, width=bw_f, color=col_f, alpha=0.58, edgecolor=col_f, lw=0.7,
+                    label=lab_f if idx_t == 0 else None, zorder=3)
+            f_p.plot([px_f, px_f], [arr.min(), arr.max()], color=INK, lw=0.65, zorder=4)
+            f_p.scatter(px_f + rng_f.uniform(-0.07, 0.07, len(arr)), arr, s=7.0, color=col_f,
+                        edgecolor='white', lw=0.25, alpha=0.88, zorder=5)
+            va_t = 'bottom' if mu_v >= 0 else 'top'
+            y_t = arr.max() + 0.006 if mu_v >= 0 else arr.min() - 0.006
+            px_t = px_f + (-0.06 if (idx_t == 0 and dx_f < 0) else 0.06 if (idx_t == 0 and dx_f > 0) else 0.0)
+            f_p.text(px_t, y_t, f'{mu_v:+.3f}'.replace('-', '\u2212'), fontsize=7.0, ha='center', va=va_t,
+                     color=col_f, weight='bold' if idx_t in (0, 2) else 'normal', zorder=6)
+    f_p.set_xticks(xf, [x[0] for x in tiers_f])
+    f_p.set_xlim(-0.58, 3.55)
+    f_p.set_ylim(-0.056, 0.232)
+    f_p.set_xlabel('2035 flexible CHP (46 zones, 8 yr)')
+    f_p.set_ylabel('Net abatement\n(t CO$_2$e per MWh)')
+    f_p.legend(loc='upper right', bbox_to_anchor=(0.99, 0.78), fontsize=7.0, handlelength=0.95, labelspacing=0.14,
+               frameon=True, facecolor='white', edgecolor='none', framealpha=0.88)
+    grid(f_p)
+
+    finish(f, [a, b, c, d_ax, e, f_p], 'figED3_flexible_reserve')
 
 
 def ed4_temporal_prices():
@@ -899,6 +1015,12 @@ def ed6_robustness():
                    fmt='none', ecolor=INK, capsize=1.5, lw=0.7)
     b.set_yticks(range(len(sub_b)), [('Nuc.' if r.control_kind == 'fixed_nuclear' else 'Gas') + f" '{str(r.year)[2:]}" for r in sub_b.itertuples()])
     b.axvline(0, color=GREY, lw=0.65)
+    fn_aud = read('fixed_nuclear_sink_audit')
+    fn_lo = float(fn_aud['resp_nuclear_main_pct'].min())
+    fn_hi = float(fn_aud['resp_nuclear_main_pct'].max())
+    b.text(0.98, 0.16, f'Nuc. share: {fn_lo:.1f}–{fn_hi:.1f}% → 0.0%\n(|ΔD| < 10$^{{-13}}$; to curt./P2H/stor.)', transform=b.transAxes,
+           fontsize=7.0, ha='right', va='bottom', color=C['purple'], linespacing=1.08,
+           bbox=dict(facecolor='white', edgecolor='none', alpha=0.85, pad=0.4))
     b.set_xlabel('ΔD (kWh/MWh)')
     grid(b, 'x')
 
@@ -936,21 +1058,34 @@ def ed6_robustness():
     c.set_ylabel('6h-anchored monthly D')
     grid(c)
 
-    # d: External import-pricing boundary regimes (24-zone legacy food-waste sensitivity)
+    # d: External import-pricing boundary regimes (24-zone subnetwork + 46-zone 36-weather 2035 anchor)
+    imp46 = read57('import_pricing_summary')
+    imp46_all = imp46[imp46.ensemble == 'all36'].set_index('price')
     imp_specs = [
-        ('all_hours', 'fixed', '50% cap, 100 EUR', C['power'], '-', 'o'),
-        ('event_only', 'fixed', 'Event cap, 100 EUR', C['sand'], '--', 's'),
-        ('all_hours', 'linked', '50% cap, gas-linked', C['teal'], '-', '^'),
-        ('event_only', 'linked', 'Event cap, gas-linked', C['navy'], ':', 'D'),
+        ('all_hours', 'fixed', '24z 50% cap, 100 EUR', C['power'], '-', 'o'),
+        ('event_only', 'fixed', '24z event cap, 100 EUR', C['sand'], '--', 's'),
+        ('all_hours', 'linked', '24z 50% cap, gas-linked', C['teal'], '-', '^'),
+        ('event_only', 'linked', '24z event cap, gas-linked', C['navy'], ':', 'D'),
     ]
     for av, pr_m, lab_i, col_i, ls_i, mk_i in imp_specs:
         sub_i = imp_w[(imp_w.availability == av) & (imp_w.price == pr_m)].sort_values('year')
-        d_ax.plot(sub_i.year, sub_i.D, color=col_i, ls=ls_i, marker=mk_i, ms=2.8, label=lab_i)
-    d_ax.text(0.03, 0.05, '24-zone benchmark', transform=d_ax.transAxes, fontsize=7.0, color=MUTED, va='bottom', ha='left')
+        d_ax.plot(sub_i.year, sub_i.D, color=col_i, ls=ls_i, marker=mk_i, ms=2.6, label=lab_i)
+    # Overlay 46-zone pan-European 2035 36-weather flat vs gas-linked
+    d46_f = float(imp46_all.loc['flat', 'D'])
+    d46_l = float(imp46_all.loc['linked', 'D'])
+    d_ax.errorbar([2035.12], [d46_f], yerr=[[d46_f - float(imp46_all.loc['flat', 'D_min'])], [float(imp46_all.loc['flat', 'D_max']) - d46_f]],
+                  fmt='o', ms=3.8, color='white', mec=C['power'], mew=1.0, ecolor=C['power'], elinewidth=0.8, capsize=1.5, zorder=6)
+    d_ax.errorbar([2035.34], [d46_l], yerr=[[d46_l - float(imp46_all.loc['linked', 'D_min'])], [float(imp46_all.loc['linked', 'D_max']) - d46_l]],
+                  fmt='^', ms=4.0, color='white', mec=C['teal'], mew=1.0, ecolor=C['teal'], elinewidth=0.8, capsize=1.5, zorder=6)
+    d_ax.annotate(f'46z (36 yr):\n{d46_f:.3f}→{d46_l:.3f}\n(33/36 < 0)', xy=(2035.15, d46_f + 0.005),
+                  xytext=(2029.6, 0.03), fontsize=7.0, color=INK, ha='left', va='bottom', linespacing=1.05,
+                  bbox=dict(facecolor='white', edgecolor=GRID, lw=0.5, pad=0.35),
+                  arrowprops=dict(arrowstyle='->', color=INK, lw=0.6), zorder=7)
     yearaxis(d_ax, short=True)
-    d_ax.set_ylim(0.0, 0.62)
-    d_ax.set_ylabel('Window mean D\n(MWh/MWh)')
-    d_ax.legend(loc='upper right', fontsize=7.0, handlelength=1.1, labelspacing=0.16)
+    d_ax.set_xlim(2027.7, 2035.75)
+    d_ax.set_ylim(0.0, 0.64)
+    d_ax.set_ylabel('Mean D\n(MWh/MWh)')
+    d_ax.legend(loc='upper right', fontsize=7.0, handlelength=0.95, labelspacing=0.14)
     grid(d_ax)
 
     # e: Shapley attribution under flat vs gas-linked import pricing
@@ -1112,7 +1247,7 @@ def ed7_country_spillover():
 
 
 def ed8_de_it_sites():
-    sy = read52('site_year')
+    sy46 = read('exp_site_46z_by_weather')
     ms = read52('matched_sites')
     sp_c = read52('site_partition_check')
     it_t = read52('pinerolo_thresholds')
@@ -1130,31 +1265,35 @@ def ed8_de_it_sites():
     g = ax(f, 15, 130, 76, 44)
     h = ax(f, 108, 130, 70, 44)
 
-    specs_s = [('Pinerolo', 'Pinerolo (ITN1)', C['teal'], 'o', -0.10),
-               ('Ruhleben', 'Ruhleben (DE00)', C['power'], 's', 0.10)]
+    specs_s = [('Site46_Pinerolo', 'Pinerolo (ITN1)', C['teal'], 'o', -0.10),
+               ('Site46_Ruhleben', 'Ruhleben (DE00)', C['power'], 's', 0.10)]
     for st_k, st_lab, st_col, st_mk, dx in specs_s:
-        sub = sy[sy.site == st_k]
+        sub = sy46[sy46.tag == st_k]
         for _, gw in sub.groupby('weather'):
             gw = gw.sort_values('year')
             a.plot([0 + dx, 1 + dx], gw.D, color=st_col, alpha=0.25, lw=0.65)
         m28, m35 = sub[sub.year == 2028].D.mean(), sub[sub.year == 2035].D.mean()
         a.plot([0 + dx, 1 + dx], [m28, m35], color=st_col, marker=st_mk, ms=3.5, lw=1.3, label=st_lab, zorder=4)
-        a.text(0 + dx, m28 + (0.025 if st_k == 'Pinerolo' else -0.050), f'{m28:.3f}', ha='center',
-               va='bottom' if st_k == 'Pinerolo' else 'top', fontsize=7.0, color=st_col, weight='bold')
-        a.text(1 + dx, m35 + (0.025 if st_k == 'Pinerolo' else -0.055), f'{m35:.3f}', ha='center',
-               va='bottom' if st_k == 'Pinerolo' else 'top', fontsize=7.0, color=st_col, weight='bold')
+        if st_k == 'Site46_Pinerolo':
+            a.text(0 + dx, m28 + 0.025, f'{m28:.3f}', ha='center', va='bottom', fontsize=7.0, color=st_col, weight='bold')
+            a.text(1 + dx, m35 + 0.048, f'{m35:.3f}', ha='center', va='bottom', fontsize=7.0, color=st_col, weight='bold')
+        else:
+            a.text(0 + dx, m28 - 0.088, f'{m28:.3f}', ha='center', va='top', fontsize=7.0, color=st_col, weight='bold')
+            a.text(1 + dx, m35 - 0.055, f'{m35:.3f}', ha='center', va='top', fontsize=7.0, color=st_col, weight='bold')
+    a.text(0.97, 0.96, '46-zone (n = 8)', transform=a.transAxes, ha='right', va='top', fontsize=7.0, color=MUTED)
     a.set_xticks([0, 1], ['2028', '2035']); a.set_xlim(-0.38, 1.38); a.set_ylim(-0.02, 0.78)
     a.set_xlabel('Target year'); a.set_ylabel('Fossil displaced D\n(MWh/MWh raw gas)')
     a.legend(loc='lower left', fontsize=7.0, handlelength=1.0); grid(a)
 
     for st_k, _, st_col, _, dx in specs_s:
-        sub = sy[sy.site == st_k]
+        sub = sy46[sy46.tag == st_k]
         for yc_i, yr in enumerate([2028, 2035]):
-            vals = sub[sub.year == yr].mu.to_numpy()
+            vals = sub[sub.year == yr].MEF.to_numpy()
             pos = yc_i * 1.1 + (dx * 1.8)
             b.boxplot([vals], positions=[pos], widths=0.28, patch_artist=True, showfliers=False,
                       boxprops={'facecolor': st_col, 'alpha': 0.30}, medianprops={'color': INK, 'lw': 1.0})
             b.scatter(pos + np.linspace(-0.06, 0.06, len(vals)), vals, s=10, color=st_col, zorder=4)
+    b.text(0.97, 0.96, '46-zone (n = 8)', transform=b.transAxes, ha='right', va='top', fontsize=7.0, color=MUTED)
     b.set_xticks([0, 1.1], ['2028', '2035']); b.set_xlim(-0.45, 1.55); b.set_ylim(0.0, 0.52)
     b.set_xlabel('Target year'); b.set_ylabel('Avoided emissions μ\n(t CO$_2$e per MWh$_e$)'); grid(b)
 
@@ -1397,15 +1536,17 @@ def ed10_costs_pathways():
     ps = read('portfolio_trajectory_summary')
     pr = read('eraa_dispatch_costs').set_index('year')
     ra = read('rollout_annual_2028_2035')
+    pe57 = read57('power_economics_summary')
+    s10_full = read57('original_S10_full_LCA_addendum')
 
-    f = fig(154)
-    a = ax(f, 13, 10, 99, 54)
-    b = ax(f, 132, 10, 46, 54)
-    c = ax(f, 23, 84, 73, 54)
-    d_ax = ax(f, 112, 84, 66, 54)
+    f = fig(156)
+    a = ax(f, 13, 10, 95, 54)
+    b = ax(f, 128, 10, 50, 54)
+    c = ax(f, 23, 86, 73, 54)
+    d_ax = ax(f, 112, 86, 66, 54)
 
     pc = ps[ps.tag == 'Central'].set_index('year').loc[YEARS]
-    # a: Cost components (homogeneous EUR per MWh plant-gate raw biogas!)
+    # a: Cost components (homogeneous EUR per MWh plant-gate raw biogas; Route 1 uses LP net system value ex-ETS ex-scarcity)
     order_u = ['Site power', 'Grid injection', 'CNG truck (vs diesel)']
     labels_x = []
     pos = 0
@@ -1418,39 +1559,60 @@ def ed10_costs_pathways():
             if key == 'Site power': site_nets.append(net_val)
             elif key == 'Grid injection': grid_nets.append(net_val)
             else: cng_nets.append(net_val)
-            a.bar(pos, r.production, color=GREY, width=0.7, label='Production' if pos == 0 else None)
-            a.bar(pos, r.use_specific, bottom=r.production, color=C['blue'], width=0.7, label='Use-specific' if pos == 0 else None)
-            a.bar(pos, fs_val, color=C['teal'], width=0.7, label='Fuel saving' if pos == 0 else None)
+            a.bar(pos, r.production, color=GREY, width=0.7, label='Raw biogas' if pos == 0 else None)
+            a.bar(pos, r.use_specific, bottom=r.production, color=C['blue'], width=0.7, label='Conversion / upg.' if pos == 0 else None)
+            a.bar(pos, fs_val, color=C['teal'], width=0.7, label='System / fuel value' if pos == 0 else None)
             a.scatter(pos, net_val, marker='_', s=45, color=INK, zorder=5)
             labels_x.append(f"{str(y)[2:]}\n" + ('P' if 'Site' in key else 'G' if 'Grid' in key else 'T'))
             pos += 1
     a.set_xticks(range(pos), labels_x)
-    a.set_xlabel('Year / P power, G gas grid, T transport')
+    a.set_xlabel('Year / P power (LP ex-scarcity, n=8), G grid, T transport')
     a.set_ylabel('Cost (EUR per MWh raw biogas)')
     a.axhline(0, color=INK, lw=0.6)
-    a.legend(ncol=3, loc='lower left', bbox_to_anchor=(0, 1.03), fontsize=7.0, columnspacing=0.8, handlelength=1.0)
+    a.legend(ncol=3, loc='lower left', bbox_to_anchor=(0, 1.03), fontsize=7.0, columnspacing=0.7, handlelength=0.95)
     grid(a)
 
-    # b: Marginal abatement costs on log scale vs ERAA CO2 price (+20 EUR/MWh_CH4 dispersed rural gathering sensitivity)
-    mac_specs = [
-        (site_nets, pc['net_site_GWP100_mean'].to_numpy(), C['power'], 'o', 'Power'),
-        (grid_nets, pc['net_grid_GWP100_mean'].to_numpy(), C['inject'], 's', 'Gas grid'),
-        (cng_nets, pc['net_CNG_diesel_GWP100_mean'].to_numpy(), C['truck'], '^', 'Transport'),
-    ]
-    for nc_arr, ab_arr, col, mk, lab_u in mac_specs:
-        nc_a = np.asarray(nc_arr)
-        valid = ab_arr > 1e-4
-        b.plot(np.asarray(YEARS)[valid], nc_a[valid] / ab_arr[valid], marker=mk, ms=3.2, color=col, label=lab_u)
-    grid_ab = pc['net_grid_GWP100_mean'].to_numpy()
-    grid_base_mac = np.asarray(grid_nets) / grid_ab
-    grid_rural_mac = (np.asarray(grid_nets) + 20.0 * 0.9408) / grid_ab
-    b.fill_between(YEARS, grid_base_mac, grid_rural_mac, color=C['inject'], alpha=0.18, lw=0, label='Rural +20 EUR')
-    b.plot(YEARS, grid_rural_mac, color=C['inject'], ls=':', lw=0.85)
-    b.plot(YEARS, pr.loc[YEARS, 'CO2_price_EUR_per_t'], color=INK, ls='--', lw=1.0, drawstyle='steps-mid', label='ERAA CO$_2$')
-    b.set_yscale('log'); b.set_ylim(45, 16000)
+    # b: Energy-stage (solid) and full-LCA (dashed) average abatement costs on log scale vs ERAA CO2 price
+    pe_sub = pe57[(pe57.portfolio == 'Central_gate') & (pe57.asset == 'new_engine') &
+                  (pe57.valuation == 'system_ex_ETS_ex_scarcity')].set_index('year').loc[YEARS]
+    s10_g = s10_full[s10_full.pathway == 'Grid injection'].set_index('year').loc[YEARS]
+    s10_t = s10_full[s10_full.pathway == 'CNG truck (vs diesel)'].set_index('year').loc[YEARS]
+
+    # Power energy-stage AAC (2028 & 2030 finite; 2033 & 2035 net-warming -> explicit upward arrow!)
+    pwr_e_yrs = [2028, 2030]
+    pwr_e_vals = [float(pe_sub.loc[2028, 'cost_energy']), float(pe_sub.loc[2030, 'cost_energy'])]
+    b.plot(pwr_e_yrs, pwr_e_vals, marker='o', ms=3.4, color=C['power'], lw=1.35, label='Power (energy)', zorder=4)
+    b.annotate('', xy=(2031.1, 14500), xytext=(2030.08, pwr_e_vals[1] * 1.12),
+               arrowprops=dict(arrowstyle='-|>', color=C['power'], lw=1.2, ls='--'), zorder=4)
+    b.text(2031.25, 16500, "Net warming\n('33–'35)", fontsize=7.0, color=C['power'],
+           ha='left', va='top', linespacing=1.02, weight='bold')
+
+    # Grid & Transport energy-stage AAC
+    grid_e = s10_g['cost_energy'].to_numpy()
+    grid_r = (s10_g['net_cost'].to_numpy() + 20.0 * 0.9408) / s10_g['A'].to_numpy()
+    cng_e = s10_t['cost_energy'].to_numpy()
+    b.plot(YEARS, grid_e, marker='s', ms=3.0, color=C['inject'], lw=1.3, label='Gas grid (energy)', zorder=4)
+    b.fill_between(YEARS, grid_e, grid_r, color=C['inject'], alpha=0.16, lw=0, label='Rural +20 EUR')
+    b.plot(YEARS, grid_r, color=C['inject'], ls=':', lw=0.8)
+    b.plot(YEARS, cng_e, marker='^', ms=3.0, color=C['truck'], lw=1.2, label='CNG (energy)', zorder=3)
+
+    # Full-LCA AAC (dashed, incl. 60.8% manure upstream credit)
+    b.plot(YEARS, pe_sub['cost_full_LCA'].to_numpy(), marker='o', ms=2.6, mfc='white',
+           color=C['power'], ls='--', lw=1.05, label='Power (full LCA)', zorder=4)
+    b.plot(YEARS, s10_g['cost_full_LCA'].to_numpy(), marker='s', ms=2.6, mfc='white',
+           color=C['inject'], ls='--', lw=1.05, label='Grid (full LCA)', zorder=4)
+    b.plot(YEARS, pr.loc[YEARS, 'CO2_price_EUR_per_t'], color=INK, ls='-.', lw=1.0, drawstyle='steps-mid', label='ERAA CO$_2$')
+
+    # Sunk-CHP incremental switch callout (77-79 EUR/t in 2035)
+    b.scatter([2035], [78.0], marker='D', s=24, color='#0E5A4D', edgecolor='white', lw=0.5, zorder=6)
+    b.annotate('Sunk-CHP\nswitch: 77–79', xy=(2034.85, 78.0), xytext=(2031.2, 68.0),
+               fontsize=7.0, color='#0E5A4D', weight='bold', ha='center', va='center', linespacing=1.02,
+               arrowprops=dict(arrowstyle='->', color='#0E5A4D', lw=0.65), zorder=6)
+
+    b.set_yscale('log'); b.set_ylim(42, 22000)
     b.set_yticks([50, 100, 300, 1000, 3000, 10000], ['50', '100', '300', '1,000', '3,000', '10,000'])
     b.minorticks_off(); b.set_ylabel('Avg. abatement cost (EUR/t)'); yearaxis(b, short=True); grid(b)
-    b.legend(fontsize=7.0, loc='center right', bbox_to_anchor=(1.0, 0.57))
+    b.legend(fontsize=7.0, loc='upper right', bbox_to_anchor=(1.02, 0.82), handlelength=0.95, labelspacing=0.11, frameon=True, framealpha=0.92, edgecolor='none')
 
     # c: 7-Portfolio x 4-Year Annual Opportunity Cost Matrix (Mt CO2e yr^-1)
     ps35 = ps[ps.year == 2035].set_index('tag')
@@ -1743,11 +1905,216 @@ def s1_legacy_adequacy():
     if nf:
         h.text(0.03, 0.08, f"Retained: {nf['eens']['retained']*100:.1f}% / {nf['resource']['retained']*100:.1f}% (ratio {nf['greedy_ratio']:.2f}×)",
                transform=h.transAxes, fontsize=7.0, va='bottom')
-    h.set(xscale='log', xlim=(15, 5000), ylim=(96.5, 100.6), xlabel='Optimised reduction (MWh)', ylabel='No-foresight (%)')
+    h.set(xscale='log', xlim=(15, 5000), ylim=(96.5, 100.6), xlabel='Optimized reduction (MWh)', ylabel='No-foresight (%)')
     plain_log(h, y=False); h.set_yticks([97, 98, 99, 100])
     h.legend(loc='center left', bbox_to_anchor=(0.02, 0.56), fontsize=7.0, handletextpad=0.2)
 
     finish(f, [a, b, c, d, e, f_ax, g, h], 'figS1_legacy_adequacy')
+
+
+def s2_heat_methane_boundaries():
+    """Supplementary Fig. S2: Digester parasitic heating boundaries, cumulative rollout gains, and K/methane-fate stress heatmaps."""
+    hbw = read57('heat_by_weather')
+    hsum = read57('heat_summary')
+    rc_bw = read57('rollout_cumulative_by_weather')
+    rc_sum = read57('rollout_cumulative_summary')
+    msum = read57('methane_energy_balance_summary')
+
+    f = fig(198)
+    a = ax(f, 15.0, 9.0, 74.0, 41.0)
+    b = ax(f, 104.5, 9.0, 74.0, 41.0)
+    c = ax(f, 15.0, 71.0, 163.5, 41.0)
+    d_ax = ax(f, 14.5, 134.0, 64.0, 48.0)
+    e = ax(f, 92.5, 134.0, 64.0, 48.0)
+    cb_ax = ax(f, 160.5, 134.0, 2.8, 48.0)
+
+    rng_s2 = np.random.default_rng(57)
+    modes_ab = [
+        ('power', 'Power', C['power']),
+        ('legacy', 'No added\nheat', C['blue']),
+        ('self12', 'Fuel\n12%', '#4B7AA1'),
+        ('self15', 'Fuel\n15%', '#2B5B84'),
+        ('hp12', 'HP\n12%', '#4BA898'),
+        ('hp15', 'HP\n15%', C['inject']),
+    ]
+    for ax_p, port in [(a, 'Fleet'), (b, 'Central_gross')]:
+        sub_bw = hbw[(hbw.year == 2035) & (hbw.portfolio == port)]
+        sub_sm = hsum[(hsum.year == 2035) & (hsum.portfolio == port)].set_index('heat_mode')
+        ax_p.axhline(0.0, color=INK, lw=0.65, zorder=2)
+        for i_m, (mk, mlab, mcol) in enumerate(modes_ab):
+            if mk == 'power':
+                vals = sub_bw[sub_bw.heat_mode == 'legacy']['site_A'].to_numpy()
+                mu_v = float(sub_sm.loc['legacy', 'site_A'])
+            else:
+                vals = sub_bw[sub_bw.heat_mode == mk]['grid_A'].to_numpy()
+                mu_v = float(sub_sm.loc[mk, 'grid_A'])
+            ax_p.bar(i_m, mu_v, width=0.62, color=mcol, alpha=0.84, zorder=3)
+            jit = rng_s2.uniform(-0.15, 0.15, len(vals))
+            ax_p.scatter(i_m + jit, vals, s=11, facecolor='white', edgecolor=INK, lw=0.5, zorder=5)
+            y_t = (vals.min() - 0.008) if mu_v < 0 else (vals.max() + 0.006)
+            ax_p.text(i_m, y_t, f'{mu_v:+.3f}', fontsize=7.0, ha='center',
+                      va='top' if mu_v < 0 else 'bottom', color=mcol, weight='bold')
+        ax_p.set_xticks(range(len(modes_ab)), [x[1] for x in modes_ab])
+        ax_p.set_ylim(-0.056, 0.218)
+        ax_p.set_yticks([-0.04, 0.00, 0.05, 0.10, 0.15, 0.20])
+        grid(ax_p)
+    a.set_ylabel('2035 net abatement\n(t CO$_2$e per MWh $S$)')
+    b.set_ylabel('2035 net abatement\n(t CO$_2$e per MWh $S$)')
+
+    # c: 2028-2035 Cumulative extra abatement (n=8 paired) across Fleet, Ramp_gate, Ramp_gross
+    h_ord = [('legacy', 'No added heat'), ('self12', 'Fuel 12%'), ('self15', 'Fuel 15%'), ('hp12', 'HP 12%'), ('hp15', 'HP 15%')]
+    p_ord = [('Fleet', 'Existing fleet', C['fleet']), ('Ramp_gate', 'Ramp (gate raw)', C['inject']), ('Ramp_gross', 'Ramp (common gross)', C['sand'])]
+    xc_s2 = np.arange(len(h_ord))
+    for k_p, (pk, plab, pcol) in enumerate(p_ord):
+        off = (k_p - 1) * 0.26
+        for i_h, (hk, _) in enumerate(h_ord):
+            mu_c = float(rc_sum[(rc_sum.portfolio == pk) & (rc_sum.heat_mode == hk)]['gain_Mt'].iloc[0])
+            pts_c = rc_bw[(rc_bw.portfolio == pk) & (rc_bw.heat_mode == hk)]['gain_Mt'].to_numpy()
+            c.bar(i_h + off, mu_c, width=0.23, color=pcol, alpha=0.86, label=plab if i_h == 0 else None, zorder=3)
+            c.scatter(i_h + off + rng_s2.uniform(-0.055, 0.055, len(pts_c)), pts_c, s=9.5,
+                      facecolor='white', edgecolor=INK, lw=0.45, zorder=5)
+            c.text(i_h + off, pts_c.max() + 10.0, f'{mu_c:.0f}', fontsize=7.0, ha='center', va='bottom', color=pcol, weight='bold')
+    c.set_xticks(xc_s2, [x[1] for x in h_ord])
+    c.set_ylim(0, 560)
+    c.set_ylabel('2028–2035 extra abatement\n(Mt CO$_2$e, n = 8)')
+    c.legend(loc='lower center', bbox_to_anchor=(0.50, 1.02), ncol=3, fontsize=7.0, handlelength=0.95, columnspacing=1.0)
+    grid(c)
+
+    # d & e: K delivery-retention x unburned-CH4 share heatmaps (Central_gate, self15, additional_to_lambda)
+    msub = msum[(msum['mode'] == 'self15') & (msum['lambda_interpretation'] == 'additional_to_lambda')].copy()
+    rets = [0.96, 0.985, 0.99, 0.995, 1.0]
+    shs = [0.0, 0.1, 0.25, 0.5, 1.0]
+    m100 = msub.pivot(index='grid_retention', columns='unburned_share_of_shrinkage', values='gap').loc[rets, shs]
+    m20 = msub.pivot(index='grid_retention', columns='unburned_share_of_shrinkage', values='gap20').loc[rets, shs]
+    norm_m = colors.TwoSlopeNorm(vmin=-0.12, vcenter=0.0, vmax=0.20)
+    im_m = None
+    for ax_m, mat_m, tag_m in [(d_ax, m100, 'GWP$_{100}$'), (e, m20, 'GWP$_{20}$')]:
+        im_m = ax_m.imshow(mat_m.to_numpy(), cmap=DIV, norm=norm_m, aspect='auto')
+        for ri in range(len(rets)):
+            for ci in range(len(shs)):
+                val = float(mat_m.iloc[ri, ci])
+                txt_col = 'white' if (val > 0.115 or val < -0.055) else INK
+                ax_m.text(ci, ri, f'{val:+.3f}', ha='center', va='center', fontsize=7.0, color=txt_col,
+                          weight='bold' if val < 0 else 'normal')
+        ax_m.set_xticks(range(len(shs)), ['0%', '10%', '25%', '50%', '100%'])
+        ax_m.set_yticks(range(len(rets)), ['96%', '98.5%', '99%', '99.5%', '100%'])
+        ax_m.set_xlabel(f'Unburned CH$_4$ share of shrinkage ({tag_m})')
+        ax_m.tick_params(length=0)
+    d_ax.set_ylabel('Grid-delivery retention')
+    cb_m = f.colorbar(im_m, cax=cb_ax)
+    cb_m.set_label('Grid minus power (t CO$_2$e / MWh)', fontsize=7.0)
+    cb_m.ax.tick_params(labelsize=7.0)
+
+    finish(f, [a, b, c, d_ax, e], 'figS3_heat_methane_boundaries')
+
+
+def s3_imports_economics():
+    """Supplementary Fig. S3: 46-zone 36-weather gas-linked imports, multi-lens Route 1 valuation, and sunk-CHP incremental route choice."""
+    imp_bw = read57('import_pricing_by_weather')
+    pe = read57('power_economics_summary')
+    inc = read57('incremental_route_choice_summary')
+
+    f = fig(142)
+    a = ax(f, 15.0, 9.0, 72.0, 52.0)
+    b = ax(f, 106.5, 9.0, 72.0, 52.0)
+    c = ax(f, 15.0, 82.0, 44.0, 46.0)
+    d_ax = ax(f, 75.5, 82.0, 46.5, 46.0)
+    e = ax(f, 138.0, 82.0, 41.0, 46.0)
+
+    # a & b: 46-zone 36-weather flat vs gas-linked imports (D and A)
+    rep8 = imp_bw[imp_bw.representative8 == True]
+    oth28 = imp_bw[imp_bw.representative8 == False]
+    a.plot([0.07, 0.24], [0.07, 0.24], color=GREY, ls='--', lw=0.8, zorder=1)
+    a.scatter(oth28.flat_D, oth28.linked_D, s=16, color='#7D8B99', alpha=0.82, lw=0, label='Other 28 yr', zorder=3)
+    a.scatter(rep8.flat_D, rep8.linked_D, s=22, marker='s', color=C['blue'], edgecolor='white', lw=0.45, label='Rep. 8 yr', zorder=4)
+    a.text(0.96, 0.06, f"Mean D:\n{imp_bw.flat_D.mean():.3f} → {imp_bw.linked_D.mean():.3f}",
+           transform=a.transAxes, fontsize=7.0, ha='right', va='bottom', weight='bold', color=INK,
+           bbox=dict(facecolor='white', edgecolor=GRID, lw=0.5, pad=0.35))
+    a.set_xlim(0.072, 0.236); a.set_ylim(0.072, 0.236)
+    a.set_xlabel('Flat 100 EUR/MWh imports: D (MWh/MWh)')
+    a.set_ylabel('Gas-linked imports: D\n(MWh/MWh)')
+    a.legend(loc='upper left', fontsize=7.0, handletextpad=0.2)
+    grid(a)
+
+    b.axhspan(-0.032, 0.0, facecolor='#FBEAE7', alpha=0.38, zorder=0)
+    b.axhline(0.0, color=INK, lw=0.7, zorder=2)
+    b.axvline(0.0, color=INK, lw=0.7, zorder=2)
+    b.plot([-0.032, 0.010], [-0.032, 0.010], color=GREY, ls='--', lw=0.8, zorder=1)
+    b.scatter(oth28.flat_A, oth28.linked_A, s=16, color='#7D8B99', alpha=0.82, lw=0, zorder=3)
+    b.scatter(rep8.flat_A, rep8.linked_A, s=22, marker='s', color=C['blue'], edgecolor='white', lw=0.45, zorder=4)
+    pos_w = imp_bw[imp_bw.linked_A >= 0.0]
+    b.scatter(pos_w.flat_A, pos_w.linked_A, s=24, color=C['inject'], edgecolor=INK, lw=0.5, zorder=5)
+    off_w = {32: (0.002, 0.0025), 25: (-0.0065, 0.003), 19: (0.0018, -0.0028)}
+    for r_w in pos_w.itertuples():
+        dx_w, dy_w = off_w.get(int(r_w.weather), (0.002, 0.002))
+        b.annotate(f'WS{int(r_w.weather):02d}', xy=(r_w.flat_A, r_w.linked_A),
+                   xytext=(r_w.flat_A + dx_w, r_w.linked_A + dy_w), fontsize=7.0, weight='bold', color='#125C55',
+                   arrowprops=dict(arrowstyle='-', lw=0.5, color='#125C55'), zorder=6)
+    n_neg_l = int((imp_bw.linked_A < 0).sum())
+    b.text(0.96, 0.06, f"Mean A: {imp_bw.flat_A.mean():+.4f} → {imp_bw.linked_A.mean():+.4f}\nNet warming: {n_neg_l}/36 yr",
+           transform=b.transAxes, fontsize=7.0, ha='right', va='bottom', weight='bold', color=C['power'],
+           bbox=dict(facecolor='white', edgecolor=GRID, lw=0.5, pad=0.35))
+    b.set_xlim(-0.032, 0.011); b.set_ylim(-0.032, 0.011)
+    b.set_xlabel('Flat 100 EUR/MWh imports: A (t CO$_2$e/MWh)')
+    b.set_ylabel('Gas-linked imports: A\n(t CO$_2$e/MWh)')
+    grid(b)
+
+    # c: LP system value breakdown (ex-ETS, Central_gate, new_engine, n=8)
+    pe_cg = pe[(pe.portfolio == 'Central_gate') & (pe.asset == 'new_engine')]
+    pe_res = pe_cg[pe_cg.valuation == 'resource_cost_only_ex_ETS'].set_index('year').loc[YEARS]
+    pe_sys = pe_cg[pe_cg.valuation == 'system_ex_ETS_ex_scarcity'].set_index('year').loc[YEARS]
+    pe_sca = pe_cg[pe_cg.valuation == 'system_ex_ETS_with_scarcity'].set_index('year').loc[YEARS]
+    pe_whs = pe_cg[pe_cg.valuation == 'wholesale_revenue_including_scarcity'].set_index('year').loc[YEARS]
+    xc_e = np.arange(4)
+    v_res = pe_res['value'].to_numpy()
+    v_flx = pe_sys['flex_utility_gain'].to_numpy()
+    v_ens = pe_sys['scarcity_value'].to_numpy()
+    c.bar(xc_e, v_res, width=0.56, color=C['blue'], label='Resource costs')
+    c.bar(xc_e, v_flx, bottom=v_res, width=0.56, color=C['teal'], label='Flex-load utility')
+    c.bar(xc_e, v_ens, bottom=v_res + v_flx, width=0.56, color=C['sand'], label='Scarcity penalty')
+    c.set_xticks(xc_e, ["'28", "'30", "'33", "'35"])
+    c.set_ylim(0, 86)
+    c.set_xlabel('Target year')
+    c.set_ylabel('LP system value, ex-ETS\n(EUR$_{2024}$/MWh raw)')
+    c.legend(loc='upper left', fontsize=7.0, handlelength=0.8, labelspacing=0.14)
+    grid(c)
+
+    # d: Power net cost under 4 valuation lenses
+    d_ax.plot(YEARS, pe_sys['matched_fuel_only_net_cost'].to_numpy(), color=MUTED, ls='--', lw=1.1, label='Fuel-only (n=8)')
+    d_ax.plot(YEARS, pe_sys['net_cost'].to_numpy(), color=C['blue'], marker='o', ms=3.2, lw=1.4, label='System, no scarcity')
+    d_ax.plot(YEARS, pe_whs['net_cost'].to_numpy(), color=C['teal'], marker='^', ms=3.2, lw=1.25, label='Wholesale revenue')
+    d_ax.plot(YEARS, pe_sca['net_cost'].to_numpy(), color=C['sand'], marker='s', ms=3.0, lw=1.25, label='System, incl. scarcity')
+    d_ax.axhline(0, color=INK, lw=0.55)
+    d_ax.set_ylim(-3, 120)
+    yearaxis(d_ax, short=True)
+    d_ax.set_ylabel('Power net cost\n(EUR$_{2024}$/MWh raw)')
+    d_ax.legend(loc='upper right', fontsize=7.0, handlelength=0.95, labelspacing=0.14)
+    grid(d_ax)
+
+    # e: 2035 Fleet incremental route-choice abatement cost across engine capital boundaries
+    inc_sub = inc[(inc.portfolio == 'Fleet') & (inc.year == 2035) & (inc.rural_fee_per_CH4 == 0)]
+    ast_ord = [
+        ('existing_sunk_engine', 'Sunk\nengine'),
+        ('retrofit_10pct_10yr', '10%\nretrofit'),
+        ('retrofit_25pct_10yr', '25%\nretrofit'),
+        ('new_engine', 'New\nengine'),
+    ]
+    xe_i = np.arange(len(ast_ord))
+    for k_h, (hm, hlab, hcol) in enumerate([('self15', 'Fuel 15%', '#2B5B84'), ('hp15', 'HP 15%', C['inject'])]):
+        vals_i = [float(inc_sub[(inc_sub.asset == ak) & (inc_sub.heat_mode == hm)]['incremental_cost_per_t'].iloc[0]) for ak, _ in ast_ord]
+        off_i = (k_h - 0.5) * 0.36
+        e.bar(xe_i + off_i, vals_i, width=0.33, color=hcol, alpha=0.88, label=hlab, zorder=3)
+        for xi_v, vv in zip(xe_i + off_i, vals_i):
+            e.text(xi_v, vv + 3.0, f'{vv:.0f}', fontsize=7.0, ha='center', va='bottom', color=hcol, weight='bold')
+    e.axhline(202.0, color=INK, ls='-.', lw=0.95, zorder=4)
+    e.text(3.42, 194.0, '2035 ETS: 202', fontsize=7.0, ha='right', va='top', color=INK, weight='bold')
+    e.set_xticks(xe_i, [x[1] for x in ast_ord])
+    e.set_ylim(0, 224)
+    e.set_ylabel('Incremental switch cost\n(EUR$_{2024}$/t CO$_2$e)')
+    e.legend(loc='center right', bbox_to_anchor=(1.0, 0.62), fontsize=7.0, handlelength=0.85)
+    grid(e)
+
+    finish(f, [a, b, c, d_ax, e], 'figS2_imports_economics')
 
 
 if __name__ == '__main__':
@@ -1756,6 +2123,7 @@ if __name__ == '__main__':
         '4': ed4_temporal_prices, '5': ed5_factorial, '6': ed6_robustness,
         '7': ed7_country_spillover, '8': ed8_de_it_sites, '9': ed9_product_boundaries,
         '10': ed10_costs_pathways, '11': s1_legacy_adequacy,
+        '12': s2_heat_methane_boundaries, '13': s3_imports_economics,
     }
     for k in sys.argv[1:] or jobs:
         jobs[k]()

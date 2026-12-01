@@ -1,4 +1,4 @@
-"""Publication-grade 8-panel Nature Portfolio main figures for manuscript v19_en (Europe-30 / 46-zone V39 reconstruction).
+"""Publication-grade 8-panel Nature Portfolio main figures for manuscript v20_en (Europe-30 / 46-zone reconstruction).
 Strict compliance with AGENTS.md:
 - ZERO lollipop charts
 - Descriptive panel titles belong in captions ONLY; retain panel letters, axis labels, legends, and >= 7 pt annotations inside figures
@@ -16,7 +16,7 @@ from scipy.interpolate import PchipInterpolator
 from matplotlib import colors
 from matplotlib.patches import Rectangle, Patch, FancyBboxPatch, PathPatch, Wedge, Circle
 from matplotlib.path import Path as MplPath
-from style_v19_en import (
+from style_v21_en import (
     plt, fig, ax, label, grid, yearaxis, band, laea, countrymap, export, read, read_json,
     C, YC, YC_WARM, SEQ, BLUE, WARM, DIV, INK, MUTED, GREY, GRID, MM, ribbon
 )
@@ -283,16 +283,16 @@ def fig1_trajectory():
             pct = 100.0 * step_means[i] / tot_mean
             if abs(h_bar) > 0.055:
                 c.text(i, 0.5 * (top_y + bot_y), f'{pct:.0f}%', fontsize=7.0, weight='bold',
-                       color='white', ha='center', va='center', zorder=5)
+                       color=INK if i == 2 else 'white', ha='center', va='center', zorder=5)
             else:
                 c.text(i, top_y + 0.010, f'{pct:.0f}%', fontsize=7.0, weight='bold',
                        color=MUTED, ha='center', va='bottom', zorder=5)
-            c.text(i, pts.min() - 0.012, f'{step_means[i]:.2f}', fontsize=7.0, weight='bold',
+            c.text(i, pts.min() - 0.012, f'{step_means[i]:.2f}'.replace('-', '−'), fontsize=7.0, weight='bold',
                    color=INK, ha='center', va='top', zorder=5)
         else:
-            c.text(i, 0.5 * tot_mean, f'{rel_drop_pct:.1f}%', fontsize=7.0, weight='bold', color='white',
+            c.text(i, 0.5 * tot_mean, f'{rel_drop_pct:.1f}%'.replace('-', '−'), fontsize=7.0, weight='bold', color='white',
                    ha='center', va='center', rotation=90, zorder=5)
-            c.text(i, pts.min() - 0.012, f'{tot_mean:.2f}', fontsize=7.0, weight='bold',
+            c.text(i, pts.min() - 0.012, f'{tot_mean:.2f}'.replace('-', '−'), fontsize=7.0, weight='bold',
                    color='#7F2E24', ha='center', va='top', zorder=5)
 
     c.axhline(0, color=INK, lw=0.75, zorder=3)
@@ -386,8 +386,12 @@ def fig1_trajectory():
     ]
     # Repel right-side terminal labels dynamically so zero overlap occurs!
     raw_ends = [float(arr[-1]) for arr, *_ in specs_e]
-    from style_v19_en import repel
-    rep_ends = repel(raw_ends, 0.028)
+    from style_v21_en import repel
+    rep_ends = repel(raw_ends, 0.032)
+    # Nudge Food-waste pwr clearly above the zero/curve cluster
+    rep_ends[2] = max(rep_ends[2], 0.016)
+    rep_ends[3] = min(rep_ends[3], -0.010)
+    rep_ends[4] = min(rep_ends[4], rep_ends[3] - 0.028)
     for (arr, lab, col, ls, lw, is_hero, vlo, vhi), y_lbl in zip(specs_e, rep_ends):
         yv = PchipInterpolator(xs_yr, arr)(xf_yr)
         if vlo is not None and vhi is not None:
@@ -397,13 +401,13 @@ def fig1_trajectory():
         e.scatter(YEARS[1:3], arr[1:3], s=9, color=col, edgecolor='white', lw=0.35, zorder=5)
         e.scatter([YEARS[0], YEARS[-1]], [arr[0], arr[-1]],
                   s=24 if is_hero else 15, facecolor='white', edgecolor=col, lw=1.25 if is_hero else 1.0, zorder=6)
-        if abs(y_lbl - arr[-1]) > 0.005:
-            e.plot([2035.12, 2035.42], [arr[-1], y_lbl], color=col, lw=0.55, alpha=0.75, zorder=4)
-        e.text(2035.50, y_lbl, lab, fontsize=7.0, color=col, weight='bold' if is_hero else 'normal', va='center', ha='left')
+        if abs(y_lbl - arr[-1]) > 0.004:
+            e.plot([2035.14, 2035.48], [arr[-1], y_lbl], color=col, lw=0.55, alpha=0.75, zorder=4)
+        e.text(2035.56, y_lbl, lab, fontsize=7.0, color=col, weight='bold' if is_hero else 'normal', va='center', ha='left')
 
     e.axhline(0, color=INK, lw=0.7, zorder=3)
-    e.set_xlim(2027.5, 2041.2)
-    e.set_ylim(-0.048, 0.265)
+    e.set_xlim(2027.5, 2041.5)
+    e.set_ylim(-0.052, 0.265)
     e.set_xticks(YEARS)
     e.set_xticklabels(["'28", "'30", "'33", "'35"])
     e.set_xlabel('Target year')
@@ -452,7 +456,7 @@ def fig1_trajectory():
             f_ax.text(vmin_f + 0.003, y0_r + 0.42, f'{mu_r:+.3f}', fontsize=7.0, weight='bold',
                       color=col_pos, ha='left', va='center')
         else:
-            f_ax.text(vmax_f - 0.002, y0_r + 0.42, f'{mu_r:+.3f}' + (f' ({n_neg}/36)' if n_neg > 0 else ''),
+            f_ax.text(vmax_f - 0.002, y0_r + 0.42, f'{mu_r:+.3f}' + (f' ({n_neg}/36 < 0)' if n_neg > 0 else ''),
                       fontsize=7.0, weight='bold', color='#B82E24' if n_neg >= 18 else col_pos, ha='right', va='center')
 
     f_ax.set_yticks(ridge_ys, ["'28", "'30", "'33", "'35"])
@@ -732,7 +736,7 @@ def fig2_mechanism():
     y_br = it_lo + 0.018
     c.annotate('', xy=(mx_pts[3], y_br), xytext=(mx_pts[0], y_br),
                arrowprops=dict(arrowstyle='-|>', color=C['power'], lw=1.1, mutation_scale=6.5), zorder=5)
-    c.text(0.5 * (mx_pts[0] + mx_pts[3]), y_br - 0.004, f"Share S: {lmdi['sf_share_pct']:.0f}%", fontsize=7.0,
+    c.text(0.5 * (mx_pts[0] + mx_pts[3]), y_br - 0.004, f"Share $s_f$: {lmdi['sf_share_pct']:.0f}%", fontsize=7.0,
            weight='bold', color=C['power'], ha='center', va='top', zorder=6)
     c.text(sf_lo + 2.0, it_hi - 0.025, f"I: {lmdi['intensity_share_pct']:.0f}%", fontsize=7.0,
            weight='bold', color=C['brown'], ha='left', va='top', zorder=6)
@@ -771,7 +775,7 @@ def fig2_mechanism():
     pct_breach = 100.0 * n_breach / len(v35_mu)
     d_ax.plot([mu_lo, mu_be], [pct_breach, pct_breach], color=C['red'], ls=':', lw=0.75, zorder=3)
     d_ax.scatter([mu_be], [pct_breach], s=30, facecolor='white', edgecolor='#B82E24', lw=1.35, zorder=6)
-    d_ax.annotate(f'{pct_breach:.0f}% ({n_breach}/36)\n< {mu_be:.3f}', xy=(mu_be + 0.005, pct_breach),
+    d_ax.annotate(f'{pct_breach:.0f}% ({n_breach}/36)\n< {mu_be:.4f}', xy=(mu_be + 0.005, pct_breach),
                   xytext=(mu_be + 0.11, min(95.0, max(78.0, pct_breach - 2.0))),
                   fontsize=7.0, weight='bold', color='#962E24', ha='left', va='center', linespacing=1.02,
                   bbox=dict(facecolor='white', edgecolor='none', alpha=0.82, pad=0.35),
@@ -856,9 +860,9 @@ def fig2_mechanism():
 
         txt_sh = f'{mu_f:+.3f}\n({pct_f:.0f}%)' if ck != 'net' else f'{mu_f:+.3f}'
         if ck == 'price_year':
-            f_ax.text(xi_f, arr.min() - 0.016, txt_sh, fontsize=7.0, weight='bold', color='#9B6B1D', ha='center', va='top', linespacing=1.02)
+            f_ax.text(xi_f, arr.min() - 0.022, txt_sh, fontsize=7.0, weight='bold', color='#9B6B1D', ha='center', va='top', linespacing=1.02)
         else:
-            f_ax.text(xi_f, arr.max() + 0.016, txt_sh, fontsize=7.0, weight='bold',
+            f_ax.text(xi_f, arr.max() + 0.022, txt_sh, fontsize=7.0, weight='bold',
                       color='#24526B' if ck == 'background_year' else ('#3B6E2D' if ck == 'vre_year' else '#8F281E'),
                       ha='center', va='bottom', linespacing=1.02)
 
@@ -975,7 +979,8 @@ def fig2_mechanism():
                       capprops={'color': gcol, 'lw': 0.65}, zorder=2)
         h_ins.scatter(idx_g + rng_hi.uniform(-0.13, 0.13, len(arr_g)), arr_g, s=5.0, color=gcol, alpha=0.68, lw=0, zorder=3)
         mu_g = float(arr_g.mean())
-        h_ins.text(idx_g, arr_g.max() + 2.0, f'{mu_g:+.1f}', fontsize=7.0, weight='bold', color=gcol, ha='center', va='bottom')
+        lbl_g = '0.0' if abs(mu_g) < 0.05 else f'{mu_g:+.1f}'.replace('-', '−')
+        h_ins.text(idx_g, arr_g.max() + 2.0, lbl_g, fontsize=7.0, weight='bold', color=gcol, ha='center', va='bottom')
     ylo_i = min(-10.0, float(np.min(all_vals_ins)) - 6.0)
     yhi_i = max(25.0, float(np.max(all_vals_ins)) + 14.0)
     h_ins.set_xticks(range(3), [x[1] for x in ins_groups])
@@ -983,7 +988,7 @@ def fig2_mechanism():
     h_ins.set_ylim(ylo_i, yhi_i)
     h_ins.tick_params(labelsize=7.0, length=1.6, pad=1.2)
     h_ins.set_ylabel('ΔD (kWh/MWh)', fontsize=7.0, labelpad=1.0)
-    h_ins.text(0.98, 1.03, 'Zoom: Control − Main', transform=h_ins.transAxes, fontsize=7.0, weight='bold', color=MUTED, ha='right', va='bottom')
+    h_ins.text(0.98, 1.03, 'Zoom: Control − Main (4-horizon mean)', transform=h_ins.transAxes, fontsize=7.0, weight='bold', color=MUTED, ha='right', va='bottom')
 
     for axis_obj, ltr in zip([a, b, c, d_ax, e, f_ax, g, h], 'abcdefgh'):
         label(f, axis_obj, ltr)
@@ -1024,9 +1029,9 @@ def fig3_spatial_scale():
     cb = f.colorbar(sm, cax=ax(f, 6.0, 61.0, 55.0, 2.3), orientation='horizontal')
     cb.set_label('2035 fossil fuel displaced (MWh/MWh)', fontsize=7.0)
     cb.ax.tick_params(labelsize=7.0)
-    # Crisp non-overlapping callouts across Europe-30
+    # Crisp non-overlapping callouts across Europe-30 (DE offset to North Sea to avoid any collision with PL)
     callouts_a = [
-        ('PL', 19.3, 52.1, None), ('DE', 10.4, 51.1, None), ('FR', 2.4, 46.6, None),
+        ('PL', 19.3, 52.1, None), ('DE', 10.4, 51.3, (4.0, 56.8)), ('FR', 2.4, 46.6, None),
         ('ES', -3.7, 40.0, None), ('SE', 15.8, 62.0, None),
         ('IT', 12.6, 42.6, (21.5, 43.2)), ('UK', -1.8, 53.0, (-8.8, 59.5)), ('CY', 33.2, 35.1, (28.5, 39.0)),
     ]
@@ -1067,7 +1072,7 @@ def fig3_spatial_scale():
     # Annotate key continental hubs cleanly with non-overlapping offsets/leaders
     for cnt, dx, dy, use_arr in [
         ('PL', -0.045, 0.025, False), ('IT', -0.055, 0.015, False), ('CY', -0.045, -0.022, False),
-        ('FR', 0.11, -0.032, True), ('SE', -0.06, 0.135, True),
+        ('FR', 0.11, -0.032, True), ('SE', 0.025, 0.145, True),
         ('DE', 0.115, 0.035, True), ('GB', -0.055, 0.055, True), ('ES', 0.04, 0.030, False),
     ]:
         if cnt in dw.index:
@@ -1185,18 +1190,19 @@ def fig3_spatial_scale():
     e_left.text(float(sc28.loc[7, 'D_max']) + 0.012, 7.0, f"{sc28.loc[7, 'D_mean']:.2f} ({drop28_sc:.0f}%)",
                 fontsize=7.0, weight='bold', color='#1D3B5A', ha='right', va='center')
 
-    e_right.text(float(sc35.loc[0, 'D_max']) + 0.005, 0.0, f"{sc35.loc[0, 'D_mean']:.3f}",
+    e_right.text(float(sc35.loc[0, 'D_max']) + 0.015, 0.0, f"{sc35.loc[0, 'D_mean']:.3f}",
                  fontsize=7.0, weight='bold', color='#A63A2B', ha='left', va='center')
-    e_right.text(float(sc35.loc[7, 'D_max']) + 0.005, 7.0, f"{sc35.loc[7, 'D_mean']:.3f} ({drop35_sc:.0f}%)",
+    e_right.text(float(sc35.loc[7, 'D_max']) + 0.015, 7.0, f"{sc35.loc[7, 'D_mean']:.3f} ({drop35_sc:.0f}%)",
                  fontsize=7.0, weight='bold', color='#8F281E', ha='left', va='center')
 
     sat35 = float(sup[sup.year == 2035]['saturation_pct'].mean())
-    e_right.text(0.236, 4.65, f'Joint vs sum:\n{sat35:+.1f}%', fontsize=7.0, weight='bold',
+    e_right.text(0.68, 4.65, f'Joint vs sum:\n{sat35:+.1f}%', fontsize=7.0, weight='bold',
                  color='#116A5B', ha='right', va='bottom', linespacing=1.02,
                  bbox=dict(facecolor='white', edgecolor='none', alpha=0.88, pad=0.25), zorder=6)
 
+    # Identical 1:1 horizontal scale on both wings (0 to 0.71) to eliminate visual scale distortion
     e_left.set_xlim(0.71, 0.0)
-    e_right.set_xlim(0.0, 0.240)
+    e_right.set_xlim(0.0, 0.71)
     for ax_e in (e_left, e_right):
         ax_e.set_ylim(7.58, -0.58)
         grid(ax_e, 'x')
@@ -1209,7 +1215,7 @@ def fig3_spatial_scale():
 
     e_right.spines['left'].set_linewidth(0.55)
     e_right.set_yticks([])
-    e_right.set_xticks([0.0, 0.10, 0.20], ['0', '0.10', '0.20'])
+    e_right.set_xticks([0.0, 0.25, 0.50], ['0', '0.25', '0.50'])
 
     e_left.text(0.50, 1.03, '2028 (8 weathers)', transform=e_left.transAxes, fontsize=7.0, weight='bold', color='#1D3B5A', ha='center', va='bottom')
     e_right.text(0.50, 1.03, '2035 (8 weathers)', transform=e_right.transAxes, fontsize=7.0, weight='bold', color='#8F281E', ha='center', va='bottom')
@@ -1472,8 +1478,8 @@ def fig4_boundaries():
     # --- f: Grouped heat-tier x co-credit packages vs Gas grid parity ---
     combos_f = [
         ('Primary (0 co-credit)', 'No co-credit', '#8FA3B5'),
-        ('Combined central (11 kg/kg + 0.3 t)', 'H$_2$11 + Imp0.3', C['blue']),
-        ('Maximal credits (12 kg/kg + 0.5 t)', 'H$_2$12 + Imp0.5', C['navy']),
+        ('Combined central (11 kg/kg + 0.3 t)', 'H$_2$ (11) + Imp (0.3)', C['blue']),
+        ('Maximal credits (12 kg/kg + 0.5 t)', 'H$_2$ (12) + Imp (0.5)', C['navy']),
     ]
     hs_f = [0.0, 0.25, 0.50, 1.00]
     xf_pos = np.arange(len(hs_f))
@@ -1564,16 +1570,19 @@ def fig4_boundaries():
     fl_gain = fl_ab[3] - fl_ab[0]
     rm_gain = rm_ab[3] - rm_ab[0]
     ad_gain = ad_ab[3] - ad_ab[0]
-    h.barh(yh - 0.25, fl_ab, height=0.23, color=C['fleet'], alpha=0.88, label=f'Existing fleet (+{fl_gain:.0f} Mt)')
-    h.barh(yh,        rm_ab, height=0.23, color=C['inject'], alpha=0.90, label=f'Illust. ramp (+{rm_gain:.0f} Mt)')
-    h.barh(yh + 0.25, ad_ab, height=0.23, color='#9BBBC7', alpha=0.85, edgecolor='#527382', lw=0.35, label=f'Potential ceiling (+{ad_gain:.0f} Mt)')
+    h.barh(yh - 0.28, fl_ab, height=0.22, color=C['fleet'], alpha=0.88, label=f'Existing fleet (+{fl_gain:.0f} Mt)')
+    h.barh(yh,        rm_ab, height=0.22, color=C['inject'], alpha=0.90, label=f'Illust. ramp (+{rm_gain:.0f} Mt)')
+    h.barh(yh + 0.28, ad_ab, height=0.22, color='#9BBBC7', alpha=0.85, edgecolor='#527382', lw=0.35, label=f'Potential ceiling (+{ad_gain:.0f} Mt)')
     xmax_h = max(ad_ab) * 1.24
     for i_h in range(len(strats_h)):
-        h.text(fl_ab[i_h] + 9.0, i_h - 0.25, f'{fl_ab[i_h]:.0f}', fontsize=7.0, va='center', ha='left', color=C['fleet'])
-        h.text(rm_ab[i_h] + 9.0, i_h,        f'{rm_ab[i_h]:.0f}', fontsize=7.0, va='center', ha='left', weight='bold', color='#125C55')
-        h.text(ad_ab[i_h] + 9.0, i_h + 0.25, f'{ad_ab[i_h]:.0f}', fontsize=7.0, va='center', ha='left', color=MUTED)
+        dy_top = -0.32 if i_h == 0 else -0.28
+        dy_mid = 0.02 if i_h == 0 else 0.0
+        dy_bot = 0.32 if i_h == 0 else 0.28
+        h.text(fl_ab[i_h] + 9.0, i_h + dy_top, f'{fl_ab[i_h]:.0f}', fontsize=7.0, va='center', ha='left', color=C['fleet'])
+        h.text(rm_ab[i_h] + 9.0, i_h + dy_mid, f'{rm_ab[i_h]:.0f}', fontsize=7.0, va='center', ha='left', weight='bold', color='#125C55')
+        h.text(ad_ab[i_h] + 9.0, i_h + dy_bot, f'{ad_ab[i_h]:.0f}', fontsize=7.0, va='center', ha='left', color=MUTED)
     h.set_yticks(yh, [s_[1] for s_ in strats_h])
-    h.invert_yaxis()
+    h.set_ylim(3.55, -0.58)
     h.set_xlim(0, xmax_h)
     h.set_xlabel('2028–35 cumulative abatement (Mt CO$_2$e)')
     h.legend(loc='upper right', fontsize=7.0, handlelength=0.85, labelspacing=0.14)

@@ -1,4 +1,4 @@
-"""Build publication-grade English Word documents (main_v19_en.docx and supplement_v19_en.docx) synchronized with main_v19_en.tex."""
+"""Build publication-grade English Word documents (main_v21_en.docx and supplement_v21_en.docx) synchronized with main_v21_en.tex."""
 from pathlib import Path
 import re
 from docx import Document
@@ -15,14 +15,15 @@ REF_MAP = {
     'fig:trajectory': '1', 'fig:mechanism': '2', 'fig:spatial': '3', 'fig:boundaries': '4',
     'fig:ed1': '1', 'fig:ed2': '2', 'fig:ed3': '3', 'fig:ed4': '4', 'fig:ed5': '5',
     'fig:ed6': '6', 'fig:ed7': '7', 'fig:ed8': '8', 'fig:ed9': '9', 'fig:ed10': '10',
-    'fig:s1': 'S1',
-    'tab:resource': 'S1', 'tab:overlap': 'S2', 'tab:factorial': 'S3', 'tab:validation': 'S4',
-    'tab:sites': 'S5', 'tab:scale': 'S6', 'tab:lca_fu': 'S7', 'tab:sens_v40': 'S8',
-    'tab:cost': 'S9', 'tab:rollout_decomp': 'S10', 'tab:literature': 'S11', 'tab:coverage': 'S12',
+    'fig:s1': 'S1', 'fig:s2': 'S2', 'fig:s3': 'S3',
+    'tab:resource': 'S1', 'tab:overlap': 'S2', 'tab:sens_v40': 'S3', 'tab:factorial': 'S4',
+    'tab:validation': 'S5', 'tab:imports_methane': 'S6', 'tab:sites': 'S7', 'tab:scale': 'S8',
+    'tab:lca_fu': 'S9', 'tab:heat_boundary': 'S10', 'tab:tea_params': 'S11', 'tab:cost': 'S12',
+    'tab:econ_lenses': 'S13', 'tab:rollout_decomp': 'S14', 'tab:literature': 'S15', 'tab:coverage': 'S16',
 }
 
 GREEK_AND_SYM = {
-    r'\Delta': 'Δ', r'\mu': 'μ', r'\eta': 'η', r'\lambda': 'λ', r'\rho': 'ρ',
+    r'\Delta': 'Δ', r'\alpha': 'α', r'\mu': 'μ', r'\eta': 'η', r'\lambda': 'λ', r'\rho': 'ρ',
     r'\phi': 'ϕ', r'\gamma': 'γ', r'\times': '×', r'\to': '→', r'\le': '≤', r'\leq': '≤',
     r'\ge': '≥', r'\geq': '≥', r'\approx': '≈', r'\equiv': '≡', r'\neq': '≠', r'\pm': '±',
     r'\sim': '∼', r'\cdot': '·', r'\in': '∈', r'\subseteq': '⊆',
@@ -71,6 +72,7 @@ def parse_bbl(bbl_path: Path):
         umlauts = {'a': 'ä', 'o': 'ö', 'u': 'ü', 'A': 'Ä', 'O': 'Ö', 'U': 'Ü'}
         raw = re.sub(r"\\'\{?([A-Za-z])\}?", lambda m: accents.get(m.group(1), m.group(1)), raw)
         raw = re.sub(r'\\"\{?([A-Za-z])\}?', lambda m: umlauts.get(m.group(1), m.group(1)), raw)
+        raw = raw.replace(r'{\ss}', 'ß').replace(r'\ss', 'ß')
         raw = raw.replace(r'\&', '&').replace(r'\_', '_').replace('~', ' ')
         raw = raw.replace('---', '—').replace('--', '–')
         raw = re.sub(r'\{\\em\s+([^{}]+)\}', r'@@IT_S@@\1@@IT_E@@', raw)
@@ -145,6 +147,7 @@ def emit_math_tokens(p, math_str: str, size_pt=10.5, bold=False):
             open_b = idx_r + len(cmd_rm) - 1
             end_r = _find_matching_brace(s, open_b)
             s = s[:idx_r] + s[open_b + 1:end_r] + s[end_r + 1:]
+    s = re.sub(r'\\bar\{([A-Za-z])\}', '\\1\u0304', s)
     s = re.sub(r'\{\\(?:rm|it|bf)\s+([^{}]*)\}', r'\1', s)
     s = re.sub(r'\\(?:rm|it|bf)\b\s*', '', s)
     s = s.replace('CH_4', 'CH₄').replace('CO_2', 'CO₂').replace('H_2', 'H₂')
@@ -534,13 +537,13 @@ def add_author_block(doc: Document, compact=False):
 
 
 def build_all_docx():
-    cite_num, bib_entries = parse_bbl(V / 'main_v19_en.bbl')
+    cite_num, bib_entries = parse_bbl(V / 'main_v21_en.bbl')
     fig_macros = parse_figure_macros(V / 'sections/figure_blocks.tex')
-    main_tex = (V / 'main_v19_en.tex').read_text()
+    main_tex = (V / 'main_v21_en.tex').read_text()
     m_en = re.search(r'\\LARGE\\bfseries\s*(.*?)\\par\}', main_tex)
     title_en = m_en.group(1).strip()
 
-    # 1. Full combined manuscript main_v19_en.docx
+    # 1. Full combined manuscript main_v21_en.docx
     doc = Document()
     configure_page(doc)
 
@@ -579,9 +582,9 @@ def build_all_docx():
     doc.add_page_break()
     supp_tex = (V / 'sections/supplement.tex').read_text()
     render_supplement(doc, supp_tex, cite_num)
-    doc.save(V / 'main_v19_en.docx')
+    doc.save(V / 'main_v21_en.docx')
 
-    # 2. Standalone supplement_v19_en.docx
+    # 2. Standalone supplement_v21_en.docx
     sdoc = Document()
     configure_page(sdoc)
     stp = sdoc.add_paragraph()
@@ -589,8 +592,8 @@ def build_all_docx():
     sr = stp.add_run(title_en + ' — Extended Data & Supplementary Information')
     set_run_fonts(sr, font_name='Arial', size_pt=13.5, bold=True)
     render_supplement(sdoc, supp_tex, cite_num)
-    sdoc.save(V / 'supplement_v19_en.docx')
-    print(f'Built main_v19_en.docx and supplement_v19_en.docx (references={len(bib_entries)})')
+    sdoc.save(V / 'supplement_v21_en.docx')
+    print(f'Built main_v21_en.docx and supplement_v21_en.docx (references={len(bib_entries)})')
 
 
 if __name__ == '__main__':

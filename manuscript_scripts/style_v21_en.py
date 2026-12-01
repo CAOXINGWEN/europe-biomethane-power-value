@@ -1,7 +1,8 @@
-"""Shared typography, Nature-grade colour semantics, and pan-European 30-country cartographic QA helpers for v18."""
+"""Shared typography, Nature-grade colour semantics, and pan-European 30-country cartographic QA helpers for v20_en."""
 from pathlib import Path
 import hashlib
 import json
+import re
 import numpy as np
 import pandas as pd
 import matplotlib
@@ -167,7 +168,7 @@ def textheat(a, z, fmt='.2f', threshold=None, fs=7.0, invert=False):
         for j in range(z.shape[1]):
             v = z[i, j]
             if np.isfinite(v):
-                txt = format(0.0 if abs(v) < 1e-9 else v, fmt)
+                txt = format(0.0 if abs(v) < 1e-9 else v, fmt).replace('-', '\u2212')
                 dark = (v < threshold) if invert else (v > threshold)
                 a.text(j, i, txt, ha='center', va='center', fontsize=7.0 if fs < 7.0 else fs,
                        color='white' if dark else INK)
@@ -336,6 +337,12 @@ def autofit_horizontal(f, pad_mm=0.30):
 
 
 def export(f, name: str):
+    for t in f.findobj(matplotlib.text.Text):
+        txt = t.get_text()
+        if txt and '-' in txt and '$' not in txt:
+            new_txt = re.sub(r'(^|[\s(,:;\n])-(?=\d)', r'\1' + '\u2212', txt)
+            if new_txt != txt:
+                t.set_text(new_txt)
     autofit_horizontal(f, pad_mm=0.30)
     f.canvas.draw()
     r = f.canvas.get_renderer()

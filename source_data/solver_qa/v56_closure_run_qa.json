@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "utc": "2026-11-30T13:24:51.210938+00:00",
+  "total_tasks": 216,
+  "elapsed_minutes": 0.001192760467529297,
+  "by_module": {
+    "flex_chp": 16,
+    "country30_raw": 32,
+    "controls_raw": 96,
+    "factorial_raw": 64,
+    "slow_vre_raw": 8
+  }
+}

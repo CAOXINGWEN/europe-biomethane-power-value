@@ -1,7 +1,8 @@
 {
-  "title": "Data and dispatch code for: Non-fossil sinks and spatial lock-in erode the climate value of European biomethane power (Europe-30, 46 bidding zones)",
+  "title": "Data and dispatch code for: Non-fossil sinks and spatial lock-in erode the climate value of European biogas power (Europe-30, 46 bidding zones)",
   "upload_type": "software",
   "license": "MIT",
+  "version": "2.1.0",
   "creators": [
     {
       "name": "Cao, Xingwen",

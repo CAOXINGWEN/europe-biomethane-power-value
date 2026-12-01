@@ -1,0 +1,13 @@
+Parameter,Central_value,Unit,Basis_and_range,Source
+Discount rate (WACC) and lifetimes,"7.0% (4--10%); 25 yr CHP, 20 yr stations",Real EUR2024,EA20 HICP indexation,Eurostat HICP (2016: 1.258; 2019: 1.203; 2020: 1.200; 2021: 1.170)
+Plant-gate raw biogas production,66.0 EUR2021/MWh_CH4-eq (72.64 EUR2024/MWh_raw),EUR/MWh_raw,Common to Routes 1--3; 84 total minus 18 upgrading,"BIP Task Force 4 (2023), pp. 24, 42--44"
+Biogas upgrading (Routes 2--3),18.0 EUR2021/MWh_CH4 (10 cap + 8 op; 19.81/MWh_raw),EUR/MWh_raw,Size Cat. 2; total upgraded gate 92.45/MWh_raw,"BIP Task Force 4 (2023), pp. 42--44"
+On-site biogas CHP CAPEX and FOM,1132.7 kEUR/MW_e; 11.61 kEUR/MW_e-yr,EUR2024,"25 yr, 7% WACC; 5.44/MWh_raw at 8,000 FLH/yr","Danish Energy Agency (2026), Sheet 06"
+On-site biogas CHP variable O&M,6.45 EUR/MWh_e (2.58 EUR/MWh_raw),EUR2024,eta_e=0.40; pre-fuel Route 1 80.66/MWh_raw,"Danish Energy Agency (2026), Sheet 06"
+Grid-injection all-in fee,5.0 EUR2019 (6.02/MWh_CH4; 5.66/MWh_raw),EUR/MWh,Range 3--7 EUR2019; pre-fuel Route 2 98.11/MWh_raw,BIP Task Force 4 (2023) citing Navigant (2019)
+Rural gathering surcharge (sensitivity),+20.0 EUR/MWh_CH4 (+18.82 EUR/MWh_raw),EUR2024/MWh,Dispersed rural livestock clusters,Engineering sensitivity boundary
+CNG refuelling station and compr.,94.34 EUR/annual-MWh (11.74 fixed + 3.00 comp.),EUR2024/MWh_CH4,"20 yr, 3% FOM, 100 EUR/MWh_e (13.86/MWh_raw)",IEA Bioenergy Task 37 (2021) / Borjesson (2016)
+LNG liquefaction and station,14.04 liq. + 7.82 station (21.86/MWh_CH4),EUR2024/MWh_CH4,Liq. 9--15 EUR2021; 62.90/ann-MWh (20.57/MWh_raw),BIP TF4 (2023) / DNV (2021); IEA Task 37 (2021)
+Displaced natural gas commodity price,"32.43, 34.62, 36.75, 38.17 (2028--2035)",EUR/MWh_LHV,"Pre-tax, excl. ETS carbon",ENTSO-E ERAA 2025 Commodity Prices
+Displaced diesel proxy (Light oil),"63.92, 65.72, 68.41, 70.21 (2028--2035)",EUR/MWh_LHV,0.7956 MWh_diesel/MWh_CNG TTW,ENTSO-E ERAA 2025; JEC TTW v5 (2020)
+Benchmark adequacy scarcity cost (VOLL),"12,240 (German adequacy benchmark; ED Fig. 3c)",EUR/MWh,Unserved energy valuation only,"ACER (2023), Annex I Table 10"
