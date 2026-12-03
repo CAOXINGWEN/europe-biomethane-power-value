@@ -9,6 +9,8 @@ authors:
     given-names: Zhengguang
   - family-names: Li
     given-names: Hailong
+  - family-names: Liu
+    given-names: Tie
   - family-names: Wang
     given-names: Lingyue
   - family-names: Zhang
@@ -16,4 +18,4 @@ authors:
 doi: 10.5281/zenodo.24361422
 url: "https://github.com/CAOXINGWEN/europe-biomethane-power-value"
 license: MIT
-version: "2.6.0"
+version: "2.6.1"

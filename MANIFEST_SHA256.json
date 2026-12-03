@@ -1,5 +1,5 @@
 {
-  "version": "2.6.0",
+  "version": "2.6.1",
   "file_count": 171,
   "files": {
     ".gitignore": {
@@ -7,20 +7,20 @@
       "bytes": 104
     },
     ".zenodo.json": {
-      "sha256": "fcc81ccaabefcc6730ffc3523f25ef17c0417b0b1842e2d4d79f4675c880528d",
-      "bytes": 768
+      "sha256": "0c1d3a4848e8a83b8535f4b2c86ad3ae3b8e30e06af5072c7a34e3f697b56458",
+      "bytes": 891
     },
     "CITATION.cff": {
-      "sha256": "0449b13ddd20c8428241c19217adbfd6e063da0dd17df59805bc9ed2c12afd3b",
-      "bytes": 613
+      "sha256": "c5588e5161e53a238d82df371e9a17f1702806714cb2941230f9973fa5250091",
+      "bytes": 656
     },
     "LICENSE": {
       "sha256": "2d0f6bd69486d63052df342108f5920bb3cc78601a94e595d426d6666bddc6f2",
       "bytes": 1235
     },
     "README.md": {
-      "sha256": "b998ebbf26d389f1e561b1edbf59ace0a822664d15936037a491f8acdffc856e",
-      "bytes": 3978
+      "sha256": "441d634a3ff4c5b5044fe4cdde6bf87c8c77f700694f862bfedd634373d524b2",
+      "bytes": 3987
     },
     "Source_Data.xlsx": {
       "sha256": "b92f8f60c784f653c41561faf7adde20f2e95a5509de6ab683734615a49bfb96",

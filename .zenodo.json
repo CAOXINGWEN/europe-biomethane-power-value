@@ -2,7 +2,7 @@
   "title": "Data and dispatch code for: Renewable surpluses and spatial lock-in erode the climate value of European biogas power (Europe-30, 46 bidding zones)",
   "upload_type": "software",
   "license": "MIT",
-  "version": "2.6.0",
+  "version": "2.6.1",
   "creators": [
     {
       "name": "Cao, Xingwen",
@@ -15,6 +15,10 @@
     {
       "name": "Li, Hailong",
       "affiliation": "Mälardalen University"
+    },
+    {
+      "name": "Liu, Tie",
+      "affiliation": "College of GeoInformatics, Zhejiang University of Technology"
     },
     {
       "name": "Wang, Lingyue",

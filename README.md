@@ -5,7 +5,7 @@
 
 Official source data, open-source linear-programming replay benchmarks, pan-European 30-country / 46-zone hourly dispatch code, thermodynamic and economic boundary suites, and figure-reproduction scripts accompanying the submitted manuscript.
 
-- **Authors**: Xingwen Cao, Zhengguang Liu, Hailong Li, Lingyue Wang, and Haoran Zhang\*
+- **Authors**: Xingwen Cao, Zhengguang Liu, Hailong Li, Tie Liu, Lingyue Wang, and Haoran Zhang\*
 - **Correspondence**: Haoran Zhang (`h.zhang@pku.edu.cn`)
 - **Zenodo Archive**: https://doi.org/10.5281/zenodo.24361422
 - **GitHub Repository**: https://github.com/CAOXINGWEN/europe-biomethane-power-value
