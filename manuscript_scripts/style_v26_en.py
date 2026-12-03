@@ -1,4 +1,4 @@
-"""Shared typography, Nature-grade colour semantics, and pan-European 30-country cartographic QA helpers for v20_en."""
+"""Shared typography, Nature-grade colour semantics, and pan-European 30-country cartographic QA helpers for Europe-30 / 46-zone analysis (v26)."""
 from pathlib import Path
 import hashlib
 import json

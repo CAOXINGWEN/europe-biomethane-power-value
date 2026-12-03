@@ -506,5 +506,10 @@
   "v41_joint_coupled_by_weather.csv": {
     "sha256": "1194fa5a17ec50ba9a557a6e45fdb929924ebadf200bcf5f5357b144dbb9393c",
     "bytes": 52940
+  },
+  "rollout_chp_heat_sensitivity.csv": {
+    "sha256": "8b6cd70a08fc9ee55db2e35790af9b9e023b8a3c82be1b4bc8ba9c9d62c69029",
+    "bytes": 2256,
+    "rows": 21
   }
 }

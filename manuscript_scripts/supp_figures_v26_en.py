@@ -1,6 +1,4 @@
-"""Extended Data Figures 1-10 (figED1 to figED10) and Supplementary Fig. S1 for manuscript v20_en (Europe-30 / 46-zone).
-Strict compliance with AGENTS.md: zero lollipop charts, descriptive panel titles in captions only, >= 7 pt labels, outside=0.
-"""
+"""Reproduce Extended Data / Supplementary figures (13 figures) directly from source_data/ (Europe-30 / 46-zone, v26)."""
 from __future__ import annotations
 import sys
 import hashlib
@@ -16,7 +14,7 @@ from scipy.ndimage import zoom
 from matplotlib import colors
 from matplotlib.ticker import FuncFormatter, LogLocator, NullFormatter
 from matplotlib.patches import Rectangle, FancyArrowPatch, Patch, Ellipse, Polygon
-from style_v22_en import (
+from style_v26_en import (
     plt, fig, ax, label, grid, yearaxis, band, textheat, repel, laea,
     countrymap, export, read, read_json, C, YC, YC_WARM, SEQ, BLUE, WARM, DIV,
     INK, MUTED, GREY, GRID, FIG, QA, SD, V, SOURCES, ribbon
@@ -177,9 +175,9 @@ def ed1_system_resources():
            edgecolor=[x[3] for x in bars_e], hatch='////', lw=0.45, zorder=2)
     for i_e, (_, dv, rv, vc) in enumerate(bars_e):
         lbl_e = f'{rv:.1f} ({dv:.1f})' if rv < 20 else f'{rv:.0f} ({dv:.0f})'
-        e.text(rv + 10.0, i_e, lbl_e, fontsize=7.0, va='center', ha='left', weight='bold', color=vc)
+        e.text(rv + 10.0, i_e, lbl_e, fontsize=7.0, va='center', ha='left', weight='bold', color=vc, bbox=dict(facecolor='white', edgecolor='none', alpha=0.88, pad=0.25), zorder=5)
     e.axvline(349.0, color=MUTED, ls='--', lw=0.75, zorder=1)
-    e.text(358.0, 0.05, 'REPowerEU\n35 bcm CH$_4$', fontsize=7.0, color=MUTED, va='top', ha='left')
+    e.text(364.0, 0.05, 'REPowerEU\n35 bcm CH$_4$', fontsize=7.0, color=MUTED, va='top', ha='left')
     e.legend(handles=[
         Patch(facecolor=C['inject'], alpha=0.88, edgecolor='white', label='Deliverable CH$_4$'),
         Patch(facecolor=C['inject'], alpha=0.28, edgecolor=C['inject'], hatch='////', label='Upgrading loss (1\u2212K)'),
@@ -716,7 +714,7 @@ def ed3_flexible_reserve():
     f_p.set_xticks(xf, [x[0] for x in tiers_f])
     f_p.set_xlim(-0.58, 3.55)
     f_p.set_ylim(-0.056, 0.232)
-    f_p.set_xlabel('2035 flexible CHP (46 zones, 8 yr)')
+    f_p.set_xlabel('2035 flexible power, h = 0 (46 zones, 8 yr)')
     f_p.set_ylabel('Net abatement\n(t CO$_2$e MWh$^{-1}$)')
     f_p.legend(loc='upper right', bbox_to_anchor=(0.99, 0.78), fontsize=7.0, handlelength=0.95, labelspacing=0.14,
                frameon=True, facecolor='white', edgecolor='none', framealpha=0.88)
@@ -877,7 +875,7 @@ def ed4_temporal_prices():
     f_ax.fill_between(xf_p, PchipInterpolator(YEARS, med_y)(xf_p), PchipInterpolator(YEARS, gas_y)(xf_p),
                       color=C['power'], alpha=0.08, lw=0, zorder=1)
     f_ax.axhline(30.0, color=MUTED, ls=':', lw=0.75, zorder=2)
-    f_ax.text(2028.05, 32.5, '30 EUR/MWh', fontsize=7.0, color=MUTED, va='bottom', ha='left')
+    f_ax.text(2028.05, 32.5, '30 EUR MWh$^{-1}$', fontsize=7.0, color=MUTED, va='bottom', ha='left')
 
     f_ax.plot(xf_p, PchipInterpolator(YEARS, gas_y)(xf_p), color=C['power'], lw=1.4, label='Gas dispatch cost', zorder=4)
     f_ax.scatter(YEARS, gas_y, marker='s', s=18, facecolor=C['power'], edgecolor='white', lw=0.45, zorder=5)
@@ -891,7 +889,7 @@ def ed4_temporal_prices():
 
     f_ax.annotate('', xy=(2034.65, med_y[-1] + 2.0), xytext=(2034.65, gas_y[-1] - 2.0),
                   arrowprops=dict(arrowstyle='<->', lw=0.85, color=C['power']), zorder=5)
-    f_ax.text(2034.48, 0.5 * (med_y[-1] + gas_y[-1]) + 6.0, f'{med_y[-1] - gas_y[-1]:.1f}\nEUR/MWh',
+    f_ax.text(2034.48, 0.5 * (med_y[-1] + gas_y[-1]) + 6.0, f'{med_y[-1] - gas_y[-1]:.1f}\nEUR MWh$^{{-1}}$',
               fontsize=7.0, weight='bold', color=C['power'], ha='right', va='center', linespacing=1.0,
               bbox=dict(boxstyle='round,pad=0.10', facecolor='white', edgecolor='none', alpha=0.82), zorder=6)
 
@@ -956,7 +954,7 @@ def ed5_factorial():
     lim_s = max(0.28, float(np.abs(z_sh.to_numpy()).max()) * 1.05)
     c.imshow(z_sh, cmap=DIV, vmin=-lim_s, vmax=lim_s, aspect='auto')
     textheat(c, z_sh, '+.3f', lim_s * 0.55, fs=7.0)
-    c.set_xticks(range(3), ['Wind/solar', 'Fossil costs', 'Other'])
+    c.set_xticks(range(3), ['Wind/solar', 'Fossil costs', 'System (B)'])
     c.set_yticks(range(8), [f'WS{w:02}' for w in z_sh.index])
     c.set_xlabel('Shapley effect (MWh MWh$^{-1}$)')
     c.tick_params(length=0)
@@ -1037,10 +1035,11 @@ def ed6_robustness():
     c.scatter([x for x, m_ in zip(xm_c, m_base) if not m_], [y for y, m_ in zip(ym_c, m_base) if not m_],
               s=24, marker='s', color=C['power'], edgecolor=INK, lw=0.45, zorder=5, label='Expanded (6)')
     short_mc = {
-        'CY': ('CY', (-16, 3), False),
-        'PL': ('PL', (5, -5), False),
-        'Central_2028_WS06_dry': ("C'28 dry", (-38, -11), False),
-        'Factorial_B35_V28_C35_WS03': ('B35/V28', (-38, -1), False),
+        'CY': ('CY', (-16, 6), False),
+        'PL': ('PL', (6, -5), False),
+        'Central_2028_WS20_wet_curt': ("C'28 wet", (-42, 4), True),
+        'Central_2028_WS06_dry': ("C'28 dry", (-10, -24), True),
+        'Factorial_B35_V28_C35_WS03': ('B35/V28', (-50, 4), True),
         'Scale1000TWh_2035_WS06': ('1,000 TWh', (-22, 16), True),
         'Central_2035_WS03_median': ("C'35", (8, -8), True),
     }
@@ -1050,7 +1049,7 @@ def ed6_robustness():
             c.annotate(lb_m, (float(r['D_monolithic_8760h']), float(r['D_monthly_anchored_8760h'])),
                        xytext=(ox, oy), textcoords='offset points', fontsize=7.0,
                        arrowprops=dict(arrowstyle='-', lw=0.45, color=MUTED) if use_ld else None)
-    c.text(0.04, 0.95, f'n = {len(comps)}\nMax |ΔD| = {max_e:.4f}', transform=c.transAxes,
+    c.text(0.04, 0.78, f'n = {len(comps)}\nMax |ΔD| = {max_e:.4f}', transform=c.transAxes,
            fontsize=7.0, va='top', ha='left', color='#125C55', weight='bold', linespacing=1.08)
     c.legend(loc='lower right', fontsize=7.0, handletextpad=0.2, labelspacing=0.14)
     c.set_xlim(0.0, lim_mc); c.set_ylim(0.0, lim_mc)
@@ -1098,7 +1097,7 @@ def ed6_robustness():
     e.axhline(0, color=INK, lw=0.55)
     e.bar(x_fa - 0.18, fa_m.loc['flat_all', ['vre', 'cost', 'background']], width=0.34, color=C['power'], alpha=0.85, label='Fixed 100 EUR')
     e.bar(x_fa + 0.18, fa_m.loc['linked_event', ['vre', 'cost', 'background']], width=0.34, color=C['teal'], alpha=0.85, label='Gas-linked')
-    e.set_xticks(x_fa, ['VRE (V)', 'Cost (C)', 'Other (B)'])
+    e.set_xticks(x_fa, ['VRE (V)', 'Cost (C)', 'System (B)'])
     e.set_ylim(-0.36, 0.12)
     e.set_ylabel('Shapley effect\n(MWh MWh$^{-1}$)')
     e.legend(loc='lower right', fontsize=7.0, handlelength=0.9)
@@ -1162,12 +1161,12 @@ def ed7_country_spillover():
     c30 = read('country_30_summary')
     sp30 = read('spillover_30x30_2035').set_index('injecting_country')
 
-    f = fig(216)
+    f = fig(222)
     a = ax(f, 13, 9, 165, 42)
-    b = ax(f, 15, 68, 72, 66)
-    c = ax(f, 102, 68, 22, 128)
-    d_ax = ax(f, 129, 68, 22, 128)
-    e = ax(f, 156, 68, 22, 128)
+    b = ax(f, 14, 67, 76, 78)
+    c = ax(f, 102, 67, 22, 133)
+    d_ax = ax(f, 129, 67, 22, 133)
+    e = ax(f, 156, 67, 22, 133)
 
     order = c30[c30.year == 2035].sort_values('D', ascending=False).country.tolist()
     lbls_o = ['UK' if k == 'GB' else k for k in order]
@@ -1176,20 +1175,22 @@ def ed7_country_spillover():
         ('resp_gas', 'Gas', C['power']), ('resp_coal_oil', 'Coal/oil', C['brown']),
         ('resp_nuclear', 'Nuclear', C['purple']), ('resp_imports', 'Imports', C['grey']),
         ('resp_curtailment', 'Curtailment', C['green']), ('resp_flex', 'Flex. load', C['blue']),
-        ('resp_other', 'Other', C['light'])
+        ('resp_other', 'Other', '#CFD8E1')
     ]
     pos = np.zeros(len(order))
     neg = np.zeros(len(order))
     for key, lab_k, col_k in cats:
         vals = g[key].to_numpy() * 100.0
         bot = np.where(vals >= 0, pos, neg)
-        a.bar(range(len(order)), vals, bottom=bot, color=col_k, label=lab_k, width=0.74, edgecolor='white', lw=0.2)
+        ec_k = '#94A3B8' if key == 'resp_other' else 'white'
+        a.bar(range(len(order)), vals, bottom=bot, color=col_k, label=lab_k, width=0.74, edgecolor=ec_k, lw=0.25)
         pos += np.maximum(vals, 0)
         neg += np.minimum(vals, 0)
     a.set_xticks(range(len(order)), lbls_o, rotation=90)
     a.set_ylabel('Response (%)')
-    a.axhline(0, color=INK, lw=0.5)
-    a.set_ylim(min(neg.min() - 4, -4), max(pos.max() + 4, 104))
+    a.axhline(0, color=INK, lw=0.55)
+    a.axhline(100, color=MUTED, ls=':', lw=0.55, zorder=0)
+    a.set_ylim(min(neg.min() - 4.0, -6.5), max(pos.max() + 4.5, 106.0))
     a.legend(ncol=7, loc='lower left', bbox_to_anchor=(0, 1.02), fontsize=7.0, handlelength=0.8, columnspacing=0.6)
 
     # b: 30x30 Cross-Border Fossil Displacement Spillover Matrix in 2035
@@ -1199,21 +1200,22 @@ def ed7_country_spillover():
     cmap_sp = BLUE.copy()
     cmap_sp.set_bad('#EEF2F6')
     im_b = b.imshow(np.ma.masked_invalid(sp_pct.to_numpy()), cmap=cmap_sp, vmin=0, vmax=100, aspect='auto')
-    b.set_xticks(range(0, 30, 2), lbls_o[::2], rotation=90)
-    b.set_yticks(range(0, 30, 2), lbls_o[::2])
+    b.set_xticks(range(30), lbls_o, rotation=90, fontsize=7.0)
+    b.set_yticks(range(30), lbls_o, fontsize=7.0)
     b.set_xlabel('Destination country where thermal drops (2035)')
     b.set_ylabel('Injecting country (30 nations)')
-    b.tick_params(length=0)
-    cb_b = f.colorbar(im_b, cax=ax(f, 15, 148, 72, 2.5), orientation='horizontal')
+    b.tick_params(axis='both', length=1.5, width=0.4, pad=1.4)
+    cb_b = f.colorbar(im_b, cax=ax(f, 14, 157.5, 76, 2.4), orientation='horizontal')
     cb_b.set_label('Share of triggered fossil displacement (%)', fontsize=7.0)
     cb_b.ax.tick_params(labelsize=7.0)
 
     # Put a crisp 2035 domestic-vs-crossborder summary mini-bar beneath panel b
-    b_sub = ax(f, 15, 166, 72, 38)
+    b_sub = ax(f, 14, 173.5, 76, 35.5)
     dom_vals = g['domestic_share_pct'].fillna(0.0).to_numpy()
     b_sub.bar(range(len(order)), dom_vals, color=C['teal'], alpha=0.85, width=0.72)
     b_sub.axhline(50, color=MUTED, ls='--', lw=0.65)
-    b_sub.set_xticks(range(0, 30, 2), lbls_o[::2], rotation=90)
+    b_sub.set_xticks(range(30), lbls_o, rotation=90, fontsize=7.0)
+    b_sub.tick_params(axis='x', length=1.8, width=0.4, pad=1.4)
     b_sub.set_ylim(-5, 106)
     b_sub.set_ylabel('2035 domestic\nshare (%)')
     b_sub.set_xlabel('Injecting country (ordered by 2035 D)')
@@ -1225,7 +1227,7 @@ def ed7_country_spillover():
     c.set_xticks(range(4), ["'28", "'30", "'33", "'35"])
     c.set_yticks(range(30), lbls_o)
     c.tick_params(length=0)
-    cb_c = f.colorbar(im_c, cax=ax(f, 102, 203.5, 22, 2.2), orientation='horizontal')
+    cb_c = f.colorbar(im_c, cax=ax(f, 102, 209.5, 22, 2.2), orientation='horizontal')
     cb_c.set_ticks([0.0, 0.4, 0.8]); cb_c.ax.tick_params(labelsize=7.0)
     cb_c.set_label('D (MWh MWh$^{-1}$)', fontsize=7.0, labelpad=1.5)
 
@@ -1234,18 +1236,18 @@ def ed7_country_spillover():
     d_ax.set_xticks(range(4), ["'28", "'30", "'33", "'35"])
     d_ax.set_yticks([])
     d_ax.tick_params(length=0)
-    cb_d = f.colorbar(im_d, cax=ax(f, 129, 203.5, 22, 2.2), orientation='horizontal')
+    cb_d = f.colorbar(im_d, cax=ax(f, 129, 209.5, 22, 2.2), orientation='horizontal')
     cb_d.set_ticks([-50, 0, 100]); cb_d.ax.tick_params(labelsize=7.0)
-    cb_d.set_label('Net (kg/MWh)', fontsize=7.0, labelpad=1.5)
+    cb_d.set_label('Net (kg CO$_2$e MWh$^{-1}$)', fontsize=7.0, labelpad=1.5)
 
     mat_h = c30.pivot(index='country', columns='year', values='h_match_grid_pct').loc[order]
     im_e = e.imshow(mat_h, cmap=WARM, vmin=30, vmax=190, aspect='auto')
     e.set_xticks(range(4), ["'28", "'30", "'33", "'35"])
     e.set_yticks([])
     e.tick_params(length=0)
-    cb_e = f.colorbar(im_e, cax=ax(f, 156, 203.5, 22, 2.2), orientation='horizontal')
+    cb_e = f.colorbar(im_e, cax=ax(f, 156, 209.5, 22, 2.2), orientation='horizontal')
     cb_e.set_ticks([50, 100, 160]); cb_e.ax.tick_params(labelsize=7.0)
-    cb_e.set_label('$h_*$ (%)', fontsize=7.0, labelpad=1.5)
+    cb_e.set_label('$h^*$ (%)', fontsize=7.0, labelpad=1.5)
 
     finish(f, [a, b, b_sub, c, d_ax, e], 'figED7_country_spillover', letters='abcdef')
 
@@ -1528,7 +1530,7 @@ def ed9_product_boundaries():
         f_ax.scatter(px_s, v32_s, marker='^', s=13, facecolor=C['sand'], edgecolor=INK, lw=0.45, zorder=5, label='Start 2032' if k_q == 0 else None)
     f_ax.axhline(0, color=INK, lw=0.55)
     f_ax.set_xticks(xf_s, ['25%', '50%', '75%', '100%']); f_ax.set_xlim(-0.52, 3.52); f_ax.set_ylim(0, 465)
-    f_ax.set_xlabel('Pipeline-accessible energy share (illustrative ramp)'); f_ax.set_ylabel('2028–35 gain (Mt CO$_2$e)')
+    f_ax.set_xlabel('Pipeline-accessible energy share (gradual ramp)'); f_ax.set_ylabel('2028–2035 gain (Mt CO$_2$e)')
     f_ax.legend(loc='upper left', ncol=2, fontsize=7.0, handlelength=0.85, columnspacing=0.6, labelspacing=0.16)
     grid(f_ax)
 
@@ -1643,9 +1645,9 @@ def ed10_costs_pathways():
     ra_ad = ra[ra.portfolio_basis == 'PanEurope_Central_AD'].pivot(index='year', columns='strategy', values='net_abatement_MtCO2e').cumsum()
     d_ax.plot(ra_ad.index, ra_ad['Immediate_Grid_Injection'], color='#9BBBC7', ls='--', lw=1.1, label='Ceiling: Gas grid')
     for sk, lab_s, col_s in [
-        ('Immediate_Grid_Injection', 'Illustrative ramp: Grid', C['inject']),
-        ('Zero_Crossing_Triage', 'Illustrative ramp: Triage', C['switch']),
-        ('Lock_in_Power', 'Illustrative ramp: Power', C['power']),
+        ('Immediate_Grid_Injection', 'Gradual ramp: Grid', C['inject']),
+        ('Zero_Crossing_Triage', 'Gradual ramp: Triage', C['switch']),
+        ('Lock_in_Power', 'Gradual ramp: Power', C['power']),
     ]:
         d_ax.plot(ra_rmp.index, ra_rmp[sk], color=col_s, marker='o', ms=2.8, lw=1.35, label=lab_s)
     d_ax.plot(ra_fl.index, ra_fl['Immediate_Grid_Injection'], color=C['fleet'], ls='--', marker='s', ms=2.5, lw=1.15, label='Fleet: Gas grid')
@@ -1737,9 +1739,9 @@ def s1_legacy_adequacy():
     hrs = lim.groupby('zone').shortfall_hours.sum()
     a.text(0.48, 0.97, f"DE {int(hrs['DE00'])} h, UK {int(hrs['UK00'])} h", transform=a.transAxes,
            ha='center', va='top', fontsize=7.0, color=MUTED, bbox=dict(facecolor='white', edgecolor='none', alpha=0.82, pad=0.4))
-    cax_a = a.inset_axes([0.03, 0.06, 0.24, 0.04])
+    cax_a = a.inset_axes([0.025, 0.08, 0.18, 0.042])
     cb_a = plt.colorbar(plt.cm.ScalarMappable(norm=colors.Normalize(0, 100), cmap=FULL), cax=cax_a, orientation='horizontal')
-    cb_a.set_ticks([0, 100]); cb_a.ax.tick_params(labelsize=7.0, length=1.5, pad=1); cax_a.set_title('Line full (%)', fontsize=7.0, pad=2)
+    cb_a.set_ticks([0, 100]); cb_a.ax.tick_params(labelsize=7.0, length=1.5, pad=1); cax_a.set_title('Line full (%)', fontsize=7.0, pad=2, bbox=dict(facecolor='white', edgecolor='none', alpha=0.82, pad=0.3))
 
     mb = vsrc('mechanism_boost_by_weather.csv')
     order_b = [('resource', 'Resource'), ('eens', 'Shortage')]
@@ -1824,7 +1826,7 @@ def s1_legacy_adequacy():
         dx, dy = off_e.get(r_e.boundary, (6, 0))
         e.annotate(lab_e.get(r_e.boundary, r_e.boundary), (xv, yv), xytext=(dx, dy), textcoords='offset points',
                    fontsize=7.0, ha='left' if dx > 0 else 'right', va='center', color=INK)
-    e.set(xscale='log', xlim=(0.3, 180.0), ylim=(84, 100.5), xlabel='Mean system shortfall (h/yr)', ylabel='DE + UK shortfall (%)')
+    e.set(xscale='log', xlim=(0.3, 180.0), ylim=(84, 100.5), xlabel='Mean system shortfall (h yr$^{-1}$)', ylabel='DE + UK shortfall (%)')
     plain_log(e, y=False)
 
     rob = vsrc('robustness.csv')
@@ -1891,12 +1893,13 @@ def s1_legacy_adequacy():
     for i_g, (lab_g, vals_g) in enumerate(rows_g):
         for j_g, vg in enumerate(vals_g):
             if vg > 0.02:
-                g.scatter([j_g], [i_g], s=vg * 7.2, color=C['teal'] if 'Short' in lab_g else '#8D99A6', edgecolor='none', zorder=3, alpha=0.92)
+                g.scatter([j_g], [i_g], s=vg * 5.6, color=C['teal'] if 'Short' in lab_g else '#8D99A6', edgecolor='none', zorder=3, alpha=0.92)
             if vg >= 3.5:
-                g.text(j_g, i_g + (0.0 if vg > 18 else 0.44), f'{vg:.1f}', ha='center', va='center',
-                       fontsize=7.0, color='white' if vg > 18 else INK, zorder=4)
+                dy_g = 0.50 if vg > 18 else 0.44
+                g.text(j_g, i_g + dy_g, f'{vg:.1f}', ha='center', va='center',
+                       fontsize=7.0, color=INK, weight='bold' if vg > 18 else 'normal', zorder=4)
     g.set_xticks(range(len(names_g)), names_g); g.set_yticks(range(len(rows_g)), [r_[0] for r_ in rows_g])
-    g.tick_params(length=0, labelsize=7.0); g.set(xlim=(-0.6, len(names_g) - 0.4), ylim=(len(rows_g) - 0.1, -0.65), xlabel='Boost power by zone (MW)')
+    g.tick_params(length=0, labelsize=7.0); g.set(xlim=(-0.6, len(names_g) - 0.4), ylim=(len(rows_g) - 0.02, -0.74), xlabel='Boost power by zone (MW)')
     for sp in g.spines.values(): sp.set_visible(False)
     g.axhline(1.5, color=GRID, lw=0.6)
 
@@ -2035,7 +2038,7 @@ def s3_imports_economics():
            transform=a.transAxes, fontsize=7.0, ha='right', va='bottom', weight='bold', color=INK,
            bbox=dict(facecolor='white', edgecolor=GRID, lw=0.5, pad=0.35))
     a.set_xlim(0.072, 0.236); a.set_ylim(0.072, 0.236)
-    a.set_xlabel('Flat 100 EUR/MWh imports: D (MWh MWh$^{-1}$)')
+    a.set_xlabel('Flat 100 EUR MWh$^{-1}$ imports: D (MWh MWh$^{-1}$)')
     a.set_ylabel('Gas-linked imports: D\n(MWh MWh$^{-1}$)')
     a.legend(loc='upper left', fontsize=7.0, handletextpad=0.2)
     grid(a)
@@ -2059,7 +2062,7 @@ def s3_imports_economics():
            transform=b.transAxes, fontsize=7.0, ha='right', va='bottom', weight='bold', color=C['power'],
            bbox=dict(facecolor='white', edgecolor=GRID, lw=0.5, pad=0.35))
     b.set_xlim(-0.032, 0.011); b.set_ylim(-0.032, 0.011)
-    b.set_xlabel('Flat 100 EUR/MWh imports: A (t CO$_2$e MWh$^{-1}$)')
+    b.set_xlabel('Flat 100 EUR MWh$^{-1}$ imports: A (t CO$_2$e MWh$^{-1}$)')
     b.set_ylabel('Gas-linked imports: A\n(t CO$_2$e MWh$^{-1}$)')
     grid(b)
 

@@ -1,8 +1,8 @@
 {
-  "title": "Data and dispatch code for: Non-fossil sinks and spatial lock-in erode the climate value of European biogas power (Europe-30, 46 bidding zones)",
+  "title": "Data and dispatch code for: Renewable surpluses and spatial lock-in erode the climate value of European biogas power (Europe-30, 46 bidding zones)",
   "upload_type": "software",
   "license": "MIT",
-  "version": "2.2.0",
+  "version": "2.6.0",
   "creators": [
     {
       "name": "Cao, Xingwen",
@@ -17,12 +17,12 @@
       "affiliation": "Mälardalen University"
     },
     {
-      "name": "Zhang, Haoran",
-      "affiliation": "Peking University Shenzhen Graduate School"
-    },
-    {
       "name": "Wang, Lingyue",
       "affiliation": "Xinjiang University of Finance and Economics"
+    },
+    {
+      "name": "Zhang, Haoran",
+      "affiliation": "Peking University Shenzhen Graduate School"
     }
   ]
 }

@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "Non-fossil sinks and spatial lock-in erode the climate value of European biogas power"
+title: "Renewable surpluses and spatial lock-in erode the climate value of European biogas power"
 message: "If you use this dataset or model code, please cite the software archive and associated article."
 type: software
 authors:
@@ -9,11 +9,11 @@ authors:
     given-names: Zhengguang
   - family-names: Li
     given-names: Hailong
-  - family-names: Zhang
-    given-names: Haoran
   - family-names: Wang
     given-names: Lingyue
+  - family-names: Zhang
+    given-names: Haoran
 doi: 10.5281/zenodo.24361422
 url: "https://github.com/CAOXINGWEN/europe-biomethane-power-value"
 license: MIT
-version: "2.2.0"
+version: "2.6.0"
